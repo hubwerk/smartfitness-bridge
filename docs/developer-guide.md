@@ -129,11 +129,11 @@ Uncomment `-DDEBUG_WEB` in the `esp32s3dev` environment's `build_flags` in
 `platformio.ini`, then rebuild and flash. This captures queued application logs
 and ESP-IDF logs under **System → Advanced → Diagnostics**. Opening the area loads the current log
 when opened and receives new output over the existing WebSocket (no polling).
-**Logfile herunterladen** downloads `/debug/log` as `debug.log`;
-**Anzeige leeren** only clears the browser display.
-**Logging stoppen** (`POST /debug/logging` with `{"enabled":false}`) stops the
+**Download log file** downloads `/debug/log` as `debug.log`;
+**Clear display** only clears the browser display.
+**Stop logging** (`POST /debug/logging` with `{"enabled":false}`) stops the
 diagnostic output and writes no further entries to `/debug.log` until
-**Logging fortsetzen** is pressed; the Serial console keeps logging. The stop and
+**Resume logging** is pressed; the Serial console keeps logging. The stop and
 resume are marked in the log, and logging is enabled again after every reboot.
 Every line in `/debug.log`, the Diagnostics area and the Serial console starts with the
 uptime since boot as `HH:MM:SS.mmm` (e.g. `00:12:34.567 [BLE] connected; ...`).
@@ -276,7 +276,8 @@ Pushing a tag `v*` (e.g. `git tag v0.1.0 && git push origin v0.1.0`) runs
 **Actions → Release → Run workflow**, select `main` and enter the new tag; the tag
 is created on that branch. The workflow builds all CI variants and creates a GitHub
 release with one ZIP per variant (tags containing `-`, e.g. `v0.2.0-rc1`, become
-pre-releases). Each ZIP contains `factory.bin` for blank boards plus the separate
+pre-releases). The firmware reports the tag without `v` as its version
+(`-DSMARTFITNESS_VERSION_RAW`, checked against the built image). Each ZIP contains `factory.bin` for blank boards plus the separate
 images:
 
 ```sh
@@ -762,8 +763,9 @@ and a trusted Origin if supplied, including bodyless endpoints. Chunked transfer
 encoding, incomplete bodies and embedded NUL characters are rejected.
 The HTTP handlers never touch the core: a syntactically valid request is queued
 for the main loop and answered with **`202 {"id":n}`**. This is not command success:
-execution/validation can subsequently fail. Multi-setting requests execute in a
-fixed order and stop at the first failure, **without rollback**.
+execution/validation can subsequently fail. A multi-setting `/api/config` request is
+validated in a fixed order and applied as a whole: a rejected setting or a failed
+save changes nothing.
 
 | Method | Path | Body | Effect |
 |---|---|---|---|
@@ -916,7 +918,8 @@ or `null` when invalid. Example disconnected snapshot:
 }
 ```
 
-`version` is the build version (`0.3.0` by default); actual network/link values vary.
+`version` is the build version: the tag without `v` in release builds, `ci-<commit>`
+in CI artifacts and `0.3.0` in local builds. Actual network/link values vary.
 `input.profile` is the active input machine type; `ftmsOutput.profile` is the
 effective output and `ftmsOutput.override` is the configured selection.
 `outputProtocol` is the selected output; `antOutput` describes the ANT+

@@ -25,9 +25,16 @@ HOST_TEST_BINARY = /tmp/smartfitness-core-test
 DEBUG_TEST_BINARY = /tmp/smartfitness-debug-test
 FTMS_DEBUG_TEST_BINARY = /tmp/smartfitness-ftms-debug-test
 
-.PHONY: host-tests host-tests-core host-tests-all host-tests-debug host-tests-ftms-debug variant-guard hmi-sim hmi-screenshots
+.PHONY: host-tests host-tests-core host-tests-all host-tests-debug host-tests-ftms-debug variant-guard version-flag hmi-sim hmi-screenshots
 
-host-tests: host-tests-core host-tests-all host-tests-debug host-tests-ftms-debug variant-guard
+host-tests: host-tests-core host-tests-all host-tests-debug host-tests-ftms-debug variant-guard version-flag
+
+# Release builds set the firmware version with -DSMARTFITNESS_VERSION_RAW=<tag without v>.
+version-flag:
+	@printf '%s\n' '#include <string_view>' '#include "bridge_controller.h"' \
+		'static_assert(std::string_view(SMARTFITNESS_VERSION) == "1.2.3-rc.1");' | \
+		$(CXX) $(CXXFLAGS) -DSMARTFITNESS_VERSION_RAW=1.2.3-rc.1 -Iinclude/core -x c++ -fsyntax-only -
+	@echo "version flag passed"
 
 # include/variant.h must accept exactly one of SF_VARIANT_WEB / SF_VARIANT_HMI.
 variant-guard:

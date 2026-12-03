@@ -13,8 +13,16 @@ class FtmsOutput;
 class BleInputAdapter;
 class InputSelector;
 
+// Release and CI builds pass the unquoted version as -DSMARTFITNESS_VERSION_RAW=1.2.3
+// (see .github/workflows); other builds report the development default.
 #ifndef SMARTFITNESS_VERSION
+#ifdef SMARTFITNESS_VERSION_RAW
+#define SMARTFITNESS_STRINGIFY_(value) #value
+#define SMARTFITNESS_STRINGIFY(value) SMARTFITNESS_STRINGIFY_(value)
+#define SMARTFITNESS_VERSION SMARTFITNESS_STRINGIFY(SMARTFITNESS_VERSION_RAW)
+#else
 #define SMARTFITNESS_VERSION "0.3.0"
+#endif
 #endif
 
 // Variant-neutral front-end controller: Serial console and shared command
