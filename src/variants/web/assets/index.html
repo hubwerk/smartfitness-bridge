@@ -78,7 +78,7 @@ details{min-width:0}summary{cursor:pointer;color:#bed1e2;font-size:12px;min-heig
 <details class="card system-advanced" id="advanced"><summary><div><h3>Advanced</h3><span class="small">Diagnostics, logs & simulation · setup and troubleshooting</span></div></summary><div class="two-column">
 <div><h3>Simulation</h3><p class="small">Replaces the real training source with simulated measurements.</p><button class="b" id="btn-sim">Use simulation…</button><div class="row"><label for="c-simulatedTrainer">Simulation is a trainer</label><input id="c-simulatedTrainer" type="checkbox"></div><p class="small">Save this option with “Save system”. Connect a real device under Connections to leave simulation.</p></div>
 <!-- #ifdef DEBUG_WEB -->
-<div id="debug"><h3>Diagnostics</h3><p class="small">Maximum 512 KB · cleared on restart</p><textarea id="debug-output" aria-label="Debug output" readonly spellcheck="false"></textarea><div class="row"><button class="b" id="btn-debug-download">Logfile herunterladen</button><button class="b sec" id="btn-debug-clear">Anzeige leeren</button><button class="b" id="btn-debug-logging" aria-pressed="false">Logging stoppen</button></div><span id="debug-state" class="small" role="status"></span></div>
+<div id="debug"><h3>Diagnostics</h3><p class="small">Maximum 512 KB · cleared on restart</p><textarea id="debug-output" aria-label="Debug output" readonly spellcheck="false"></textarea><div class="row"><button class="b" id="btn-debug-download">Download log file</button><button class="b sec" id="btn-debug-clear">Clear display</button><button class="b" id="btn-debug-logging" aria-pressed="false">Stop logging</button></div><span id="debug-state" class="small" role="status"></span></div>
 <!-- #endif -->
 </div></details></section>
 </main><div id="toast" role="status" aria-live="polite"></div>
@@ -456,19 +456,19 @@ async function loadDebug(){
  try{const response=await fetch("/debug/log",{cache:"no-store"});if(!response.ok)throw new Error("HTTP "+response.status);
   const offset=response.headers.get("X-Debug-End"),end=Number(offset);if(offset===null||!Number.isSafeInteger(end)||end<0)throw new Error("invalid log offset");
   const bytes=new Uint8Array(await response.arrayBuffer());debugDecoder.decode();debugText(debugDecoder.decode(bytes,{stream:true}),true);debugEnd=end;debugLogging(response.headers.get("X-Debug-Logging")!=="off");
- }catch(e){$("debug-state").textContent="Log nicht verfügbar: "+e.message}
+ }catch(e){$("debug-state").textContent="Log unavailable: "+e.message}
  finally{debugLoading=false;const queued=debugQueue;debugQueue=[];for(const message of queued)renderDebug(message);if(debugOverflow&&!debugLoading)loadDebug()}
 }
 $("btn-debug-clear").onclick=()=>debugText("",true);
-function debugLogging(enabled){const b=$("btn-debug-logging");b.textContent=enabled?"Logging stoppen":"Logging fortsetzen";b.className=enabled?"b danger":"b";b.setAttribute("aria-pressed",String(!enabled));$("debug-state").textContent=enabled?"":"Logging gestoppt – keine neuen Einträge im Logfile"}
+function debugLogging(enabled){const b=$("btn-debug-logging");b.textContent=enabled?"Stop logging":"Resume logging";b.className=enabled?"b danger":"b";b.setAttribute("aria-pressed",String(!enabled));$("debug-state").textContent=enabled?"":"Logging stopped – no new entries are written to the log file"}
 $("btn-debug-logging").onclick=async()=>{const b=$("btn-debug-logging"),enabled=b.getAttribute("aria-pressed")==="true";b.disabled=true;
  try{const response=await fetch("/debug/logging",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({enabled})});const j=await response.json();if(!response.ok)throw new Error(j.error||"HTTP "+response.status);debugLogging(j.enabled)}
- catch(e){$("debug-state").textContent="Umschalten fehlgeschlagen: "+e.message}
+ catch(e){$("debug-state").textContent="Could not switch logging: "+e.message}
  finally{b.disabled=false}};
 $("btn-debug-download").onclick=async()=>{
  try{const response=await fetch("/debug/log",{cache:"no-store"});if(!response.ok)throw new Error("HTTP "+response.status);
   const url=URL.createObjectURL(await response.blob()),link=el("a");link.href=url;link.download="debug.log";document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
- }catch(e){$("debug-state").textContent="Download fehlgeschlagen: "+e.message}
+ }catch(e){$("debug-state").textContent="Download failed: "+e.message}
 };
 // #endif
 function connectWs(){const ws=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws");

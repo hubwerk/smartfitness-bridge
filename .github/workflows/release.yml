@@ -61,7 +61,11 @@ jobs:
           if [ "$DEBUG_WEB" = true ]; then
             sed -i 's/; -DDEBUG_WEB/-DDEBUG_WEB/' platformio.ini
           fi
+          version="${TAG#v}"
+          export PLATFORMIO_BUILD_FLAGS="-DSMARTFITNESS_VERSION_RAW=$version"
           pio run -e ${{ matrix.env }}
+          # The image must report the version it was built for.
+          grep -aqF "$version" ".pio/build/${{ matrix.env }}/firmware.bin"
       - name: Package firmware
         env:
           NAME: smartfitness-bridge-${{ env.TAG }}-${{ matrix.env }}${{ matrix.debug_web && '-debug' || '' }}

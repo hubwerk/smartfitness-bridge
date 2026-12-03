@@ -680,21 +680,21 @@ def check_debug(browser, output, name, width, height):
     page.locator("#advanced").evaluate("e => e.open = true")
     expect(box).to_have_value(history.decode())
     toggle, state = page.locator("#btn-debug-logging"), page.locator("#debug-state")
-    expect(toggle).to_have_text("Logging stoppen")
+    expect(toggle).to_have_text("Stop logging")
     expect(toggle).to_have_attribute("aria-pressed", "false")
     toggle.click()
-    expect(toggle).to_have_text("Logging fortsetzen")
+    expect(toggle).to_have_text("Resume logging")
     expect(toggle).to_have_attribute("aria-pressed", "true")
-    expect(state).to_contain_text("Logging gestoppt")
+    expect(state).to_contain_text("Logging stopped")
     assert logging_posts == [{"enabled": False}]
     page.locator("#tab-dash").click()
     page.locator("#tab-set").click()
     page.locator("#advanced").evaluate("e => e.open = true")  # history reload keeps the stopped state
     expect(box).to_have_value(history.decode())
-    expect(toggle).to_have_text("Logging fortsetzen")
-    expect(state).to_contain_text("Logging gestoppt")
+    expect(toggle).to_have_text("Resume logging")
+    expect(state).to_contain_text("Logging stopped")
     toggle.click()
-    expect(toggle).to_have_text("Logging stoppen")
+    expect(toggle).to_have_text("Stop logging")
     expect(state).to_have_text("")
     assert logging_posts == [{"enabled": False}, {"enabled": True}]
     assert not errors, f"Debug browser errors: {errors}"
