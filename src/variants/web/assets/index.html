@@ -279,7 +279,7 @@ function renderStatus(s){
  const i=s.input||{},items=[];
  if(i.error)items.push(pill(i.error,"bad"));
  if(i.stale)items.push(pill("stale data","warn"));
- if(i.link==="backoff")items.push(pill("retry in "+Math.ceil(i.nextAttemptMs/1000)+" s","warn"));
+ if(i.link==="reconnecting")items.push(pill("retry in "+Math.ceil(i.nextAttemptMs/1000)+" s","warn"));
  fill($("s-input"),items);
  $("input-state").textContent=i.link||s.state||"Unavailable";$("input-state").className="pill "+(dataFresh()?"ok":"warn");
  $("input-summary").textContent=[i.source,i.profile,i.protocol].filter(Boolean).join(" · ");
@@ -336,7 +336,7 @@ async function saveConfig(scope,body,quiet){
  if(configSaving)return;
  if(!configLoaded){toast("Load settings before saving.",false);return}
  const version=editVersion[scope];configSaving=true;$("btn-save").disabled=true;$("btn-output").disabled=true;
- try{const r=await run("config",{...body,save:true},quiet);if(r?.ok){if(editVersion[scope]===version)dirty.delete(scope);if(scope==="output"&&!dirty.has(scope))outputDirty=false;await loadConfig()}return !!r?.ok}
+ try{const r=await run("config",{...body,save:true},quiet);if(r?.ok){if(editVersion[scope]===version)dirty.delete(scope);if(scope==="output"&&!dirty.has(scope))outputDirty=false;await loadConfig()}else if(quiet&&r)toast(r.message,false);return !!r?.ok}
  finally{configSaving=false;$("btn-save").disabled=false;$("btn-output").disabled=false;renderDirty()}
 }
 $("btn-output").onclick=()=>{const body={outputProtocol:$("c-outputProtocol").value,ftmsName:$("c-ftmsName").value,ftmsOutputProfile:$("c-ftmsOutputProfile").value,ftmsOutputServices:serviceMasks.ftms};if(antAvailable)body.antOutputServices=serviceMasks.ant;saveConfig("output",body)};

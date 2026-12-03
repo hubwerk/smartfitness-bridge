@@ -800,6 +800,9 @@ service masks, which must be integers when supplied.
 `{}` or only `{"save":false}` is rejected
 as “no settings given”. See the schema table for string limits; the command layer
 requires a nonempty FTMS name (1–20), although the persisted schema permits empty.
+The settings in a request are applied together only after validation and, with
+`"save":true`, successful persistence. Rejection leaves the running configuration
+and any pre-existing unsaved edits unchanged.
 There are no `/api/save` or `/api/load` routes; use `{"save":true}` at
 `/api/config` or the Serial `save`/`load` commands.
 

@@ -1,6 +1,7 @@
 #pragma once
 #include <cstdint>
 #include <string>
+#include <vector>
 #include "bridge/bridge_core.hpp"
 #include "bridge_commands.h"
 #include "bridge_view_model.h"
@@ -33,6 +34,8 @@ public:
     void loop();
     std::string handleCommand(const std::string& command);
     CommandResult execute(const Command& command);
+    // Validate a settings batch and optionally save it before applying it.
+    CommandResult configure(const std::vector<Command>& commands);
     std::string status() const;
 
     // View model snapshots (built on the main loop).
@@ -47,6 +50,7 @@ public:
 
 private:
     void applyConfig();
+    CommandResult stageSetting(const Command& command, BridgeConfig& config, bool& applyRuntime) const;
     bool bleSelected() const;
     CommandResult pair(const Command& command);
     smartfitness::BridgeCore& bridge_;

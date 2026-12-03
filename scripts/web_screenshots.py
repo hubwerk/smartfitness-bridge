@@ -87,7 +87,7 @@ STATUS = {
     "controls": ["power", "resistance", "incline", "speed"],
     "target": {"control": "power", "value": 225},
     "input": {"source": "ble", "profile": "bike", "bleAvailable": True,
-              "link": "ready", "protocol": "ftms", "stale": False, "scanning": False,
+              "link": "connected", "protocol": "ftms", "stale": False, "scanning": False,
               "error": "", "reconnectAttempts": 0, "nextAttemptMs": 0,
               "autoConnect": True, "paired": PAIRED,
               "dropped": {"scans": 0, "events": 0, "notifications": 0, "commands": 0}},
@@ -136,7 +136,7 @@ def failure_status():
     failed = json.loads(json.dumps(STATUS))
     failed["state"] = "disconnected"
     failed["canControl"] = False
-    failed["input"].update(link="backoff", stale=True, error="connection lost", nextAttemptMs=3000)
+    failed["input"].update(link="reconnecting", stale=True, error="connection lost", nextAttemptMs=3000)
     return failed
 
 
@@ -167,6 +167,7 @@ def render(browser, output, name, width, height):
     errors, commands, sockets, results, external = [], [], [], {}, []
     config = dict(CONFIG)
     reject_control = True
+    reject_config = False
     stalled_wifi_polls = []
     failing_wifi_posts = [1]  # the first scan request fails like a dropped TLS handshake  # routes left pending to emulate requests stalled on the radio
     page.on("pageerror", lambda error: errors.append(str(error)))
@@ -199,12 +200,13 @@ def render(browser, output, name, width, height):
             endpoint = url.path.removeprefix("/api/")
             body = request.post_data_json
             commands.append((endpoint, body))
-            if endpoint == "config":
+            error = ("control rejected" if endpoint == "control" and reject_control else
+                     "save failed (storage write failed)" if endpoint == "config" and reject_config else "")
+            if endpoint == "config" and not error:
                 config.update({k: v for k, v in body.items() if k != "save"})
             ident = len(commands)
             result = {"type": "result", "id": ident, "done": True,
-                      "ok": not (endpoint == "control" and reject_control),
-                      "message": "control rejected" if endpoint == "control" and reject_control else "applied"}
+                      "ok": not error, "message": error or "applied"}
             results[ident] = result
             request_route.fulfill(status=202, json={"id": ident})
         elif url.path == "/api/result":
@@ -303,7 +305,15 @@ def render(browser, output, name, width, height):
     expect(page.locator("#m-cadence")).to_have_text("–")
     expect(page.locator("#btn-apply")).to_be_disabled()
     expect(page.locator("#training-alert")).to_contain_text("connection lost")
+    page.locator("#tab-dev").click()
+    page.locator("#input-details summary").click()
+    expect(page.locator("#input-state")).to_have_text("reconnecting")
+    expect(page.locator("#s-input")).to_contain_text("retry in 3 s")
     push(STATUS)
+    expect(page.locator("#input-state")).to_have_text("connected")
+    expect(page.locator("#s-input")).not_to_contain_text("retry in")
+    page.locator("#input-details summary").click()
+    page.locator("#tab-dash").click()
     expect(page.locator("#btn-apply")).to_be_enabled()
     page.evaluate("lastStatus = Date.now() - 7000; renderTraining()")
     expect(page.locator("#m-power")).to_have_text("–")
@@ -518,6 +528,17 @@ def render(browser, output, name, width, height):
     page.locator("#c-wifiSsid").blur()
     expect(page.locator("#system-dirty")).to_have_text("Unsaved edits")
     page.locator("#c-wifiPassword").fill("training-pass")
+    reject_config = True
+    before = len(commands)
+    page.once("dialog", lambda dialog: dialog.accept())
+    page.locator("#btn-save").click()
+    expect(page.locator("#toast")).to_have_text("save failed (storage write failed)")
+    expect(page.locator("#toast")).to_be_visible()
+    expect(page.locator("#btn-save")).to_be_enabled()
+    expect(page.locator("#system-dirty")).to_have_text("Unsaved edits")
+    expect(page.locator("#c-wifiPassword")).to_have_value("training-pass")
+    assert [endpoint for endpoint, _ in commands[before:]] == ["config"]
+    reject_config = False
     save_and_restart("joins “Training room”")
     assert commands[-2][1]["wifiPassword"] == "training-pass"
     # Network settings saved earlier but not yet active still offer the restart.

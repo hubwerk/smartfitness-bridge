@@ -71,7 +71,7 @@ SCENES = [
      "Find your device in the results. Check the adapter, then click Pair.",
      "pair", "If no adapter is detected, choose the supported adapter manually."),
     ("PAIR", "Check the input link",
-     "Wait for the fitness device to show a ready connection. Then check Training for measurements.",
+     "Wait for the fitness device to show Connected. Then check Training for measurements.",
      "paired", "Demo device and measurements are simulated throughout this video."),
     ("OUTPUT", "Choose Bluetooth FTMS",
      "Under Bridge output, choose Bluetooth FTMS. Keep the device profile on Automatic unless you need an override.",
@@ -177,7 +177,7 @@ def capture_ui(folder):
                     paired["subscriptions"] = paired["subscriptions"][:2]
                     for subscription in paired["subscriptions"]:
                         subscription["state"] = "ok"
-                    status["input"].update(paired=paired, link="ready", autoConnect=True)
+                    status["input"].update(paired=paired, link="connected", autoConnect=True)
                     for service in status["ftmsOutput"]["services"]:
                         service["active"] = service["enabled"] and service["available"]
                 elif url.path == "/api/control":
@@ -243,7 +243,7 @@ def capture_ui(folder):
         expect(page.get_by_role("button", name="Pair Training bike", exact=True)).to_be_visible()
         shot("pair", "#card-input", "#scan-body tr:first-child")
         page.get_by_role("button", name="Pair Training bike", exact=True).click()
-        expect(page.locator("#input-state")).to_have_text("ready")
+        expect(page.locator("#input-state")).to_have_text("connected")
         page.locator("#device-search summary").click()
         shot("paired", "#card-input", "#input-state")
         shot("output", "#card-bridge", "#c-outputProtocol-button")

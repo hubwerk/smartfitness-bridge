@@ -58,17 +58,18 @@ repository's Antonio font ([SIL Open Font License](assets/fonts/OFL.txt)).
 3. Wake the fitness device, disconnect other apps from it, then use
    **Connections → Add device → Scan** and **Pair**. Check **Training** for
    live measurements.
-4. Choose Bluetooth FTMS or ANT+ FE-C under **Connections → Bridge output**. For ANT+ on the
-   web variant, connect a supported USB ANT+ stick through the USB host port.
+4. Choose Bluetooth FTMS or ANT+ FE-C under **Connections → Bridge output**, then
+   click **Save output**. For ANT+, connect a supported USB ANT+ stick through the USB host port.
 5. Connect your training app or display to the bridge and start a workout from
    that app. The bridge does not start treadmill belts.
 
 ### CrowPanel HMI variant
 
 1. Wake the fitness device and disconnect other apps from it.
-2. Use the rotary control or touchscreen to open **Devices**, scan, select the
-   device, and pair. Confirm that the dashboard shows live measurements.
-3. Open **Settings** and select Bluetooth FTMS output.
+2. Use the rotary control or touchscreen to open **Connections → Fitness device**.
+   Scan, select the device, and pair. Confirm that the dashboard shows live measurements.
+3. Open **Connections → Output** and select Bluetooth FTMS. To keep the setting
+   after a restart, use **System → Save**.
 4. Connect your training app or display to the bridge and start the workout
    from that app. The HMI variant does not use Wi-Fi.
 
@@ -76,8 +77,9 @@ The web interface has no authentication; anyone on its Wi-Fi network can
 control the bridge. Change the default access-point password, and do not expose
 the bridge to an untrusted or public network.
 
-The bridge reconnects to its saved input after reboot. Use **Disconnect** or
-**Forget pairing** under Connections (Devices on the HMI) when needed. For safety, treadmill controls are only
+The bridge reconnects to its saved input after reboot. On the web interface, use
+**Disconnect** or **Forget pairing** under **Connections**. On the HMI, use
+**Disconnect** or **Unpair** under **Connections → Fitness device**. For safety, treadmill controls are only
 available when the device is already running and reporting fresh data.
 
 ## Hardware variants and accessories

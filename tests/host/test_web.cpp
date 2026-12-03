@@ -562,6 +562,37 @@ void testApiExchange() {
     assert(parse(api.result(parse(unavailable.body)["id"].as<std::uint32_t>()).body)["ok"] == false);
     assert(rig.backend.writes() == previousWrites && rig.config.config().ftmsOutputServices == 7);
 
+    // A later rejection or failed persistence must leave the running config
+    // and unrelated unsaved edits alone, even if a subsequent save succeeds.
+    rig.ui.handleCommand("wifi Pending");
+    const auto beforeBatch = rig.config.config();
+    ApiExchange configApi;
+    const auto request = [&](const char* body) {
+        const auto submission = configApi.submit("config", body);
+        assert(submission.status == 202);
+        configApi.process(rig.ui);
+        return configApi.result(parse(submission.body)["id"].as<std::uint32_t>()).body;
+    };
+    for (const char* body : {
+             R"({"ftmsOutputProfile":"rower","ftmsName":"Rejected","wifiSsid":"New","wifiPassword":"short","save":true})",
+             R"({"ftmsOutputProfile":"rower","ftmsName":"Rejected","ftmsOutputServices":17})",
+         }) {
+        assert(parse(request(body))["ok"] == false);
+        assert(rig.config.config() == beforeBatch && rig.config.hasUnsavedChanges());
+        assert(rig.ftms.deviceName() == "Garage" && rig.ftms.profile() != MachineProfile::Rower);
+        assert(rig.backend.writes() == previousWrites);
+    }
+    rig.backend.failWrites = true;
+    assert(parse(request(R"({"ftmsName":"Not saved","save":true})"))["message"] ==
+           "save failed (storage write failed)");
+    assert(rig.config.config() == beforeBatch && rig.ftms.deviceName() == "Garage");
+    rig.backend.failWrites = false;
+    assert(parse(request(R"({"save":true})"))["ok"] == true);
+    assert(restored.load() == ConfigLoadResult::Loaded && restored.config() == beforeBatch);
+    assert(parse(request(R"({"ftmsName":"Preview"})"))["ok"] == true);
+    assert(rig.ftms.deviceName() == "Preview" && rig.config.hasUnsavedChanges());
+    assert(restored.load() == ConfigLoadResult::Loaded && restored.config() == beforeBatch);
+
     // Bounded queue: overflow returns 503 and is counted; the loop drains at most maxJobs per call.
     for (std::size_t index = 0; index < ApiExchange::kQueueCapacity; ++index)
         assert(api.submit("disconnect", "").status == 202);

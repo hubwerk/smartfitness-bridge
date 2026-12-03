@@ -81,6 +81,8 @@ public:
     ConfigLoadResult load();
     // Writes only when the stored record would change.
     ConfigSaveResult save();
+    // Persists a candidate before replacing the current configuration.
+    ConfigSaveResult save(const BridgeConfig& candidate);
     // Records the paired BLE source (address, adapter, name) and enables the
     // BLE input; persists only that change (other unsaved edits stay unsaved).
     bool pairSource(const PairedSourceDevice& source, const std::string& name, const std::string& adapterId,

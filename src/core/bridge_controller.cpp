@@ -230,6 +230,49 @@ CommandResult BridgeController::pair(const Command& command) {
     return ok("paired " + label + " as " + device.adapterId + "; connecting");
 }
 
+namespace {
+CommandResult saveResult(ConfigSaveResult result) {
+    switch (result) {
+        case ConfigSaveResult::Written: return ok("configuration saved");
+        case ConfigSaveResult::Unchanged: return ok("configuration unchanged; nothing written");
+        case ConfigSaveResult::Invalid: return fail("configuration invalid; not saved");
+        case ConfigSaveResult::Failed: return fail("save failed (storage write failed)");
+    }
+    return fail("save failed");
+}
+}  // namespace
+
+CommandResult BridgeController::configure(const std::vector<Command>& commands) {
+    BridgeConfig candidate = config_.config();
+    bool applyRuntime = false, save = false, ftmsServicesSelected = false;
+    std::string message;
+    for (const auto& command : commands) {
+        if (command.type == CommandType::Save) {
+            save = true;
+            continue;
+        }
+        const auto result = stageSetting(command, candidate, applyRuntime);
+        if (!result.ok) return result;
+        if (command.type == CommandType::SetOutputServices && command.text == "ftms")
+            ftmsServicesSelected = true;
+        if (!message.empty()) message += "; ";
+        message += result.message;
+    }
+    if (save) {
+        const auto result = saveResult(config_.save(candidate));
+        if (!result.ok) return result;
+        if (!message.empty()) message += "; ";
+        message += result.message;
+    } else {
+        if (!ConfigStore::isValid(candidate)) return fail("configuration invalid; not applied");
+        config_.config() = std::move(candidate);
+    }
+    if (applyRuntime) applyConfig();
+    if (ftmsServicesSelected && ftms_.restartRequired())
+        message += "; restart to apply FTMS services";
+    return ok(std::move(message));
+}
+
 CommandResult BridgeController::execute(const Command& command) {
     switch (command.type) {
         case CommandType::Help:
@@ -307,14 +350,7 @@ CommandResult BridgeController::execute(const Command& command) {
             bridge_.loop();
             return persisted ? ok(status()) : fail("unpair not persisted (storage write failed); " + status());
         }
-        case CommandType::Save:
-            switch (config_.save()) {
-                case ConfigSaveResult::Written: return ok("configuration saved");
-                case ConfigSaveResult::Unchanged: return ok("configuration unchanged; nothing written");
-                case ConfigSaveResult::Invalid: return fail("configuration invalid; not saved");
-                case ConfigSaveResult::Failed: return fail("save failed (storage write failed)");
-            }
-            return fail("save failed");
+        case CommandType::Save: return saveResult(config_.save());
         case CommandType::Load: {
             const auto result = config_.load();
             applyConfig();
@@ -330,76 +366,26 @@ CommandResult BridgeController::execute(const Command& command) {
             return {erased, std::string(erased ? "factory defaults restored; " : "erase failed; defaults restored in RAM; ") +
                                 "erasing all storage and restarting; " + status()};
         }
-        case CommandType::FtmsName: {
-            const auto& value = command.text;
-            if (value.empty() || value.size() > FtmsOutput::kMaxNameLength) return fail("expected 1-20 characters");
-            if (!ConfigStore::isValidFtmsName(value)) return fail("expected printable ASCII");
-            config_.config().ftmsName = value;
-            applyConfig();
-            return ok("ftms name: " + ftms_.deviceName());
-        }
-        case CommandType::FtmsProfile: {
-            FtmsOutputProfile profile;
-            if (!parseFtmsOutputProfile(command.text, profile))
-                return fail("profile must be auto, bike, treadmill, cross-trainer, rower, step-climber or stair-climber");
-            config_.config().ftmsOutputProfile = profile;
-            applyConfig();
-            return ok(status());
-        }
-        case CommandType::OutputProtocol: {
-            OutputProtocol protocol;
-            if (!parseOutputProtocol(command.text, protocol)) return fail("output must be off, ble-ftms or ant-fec");
-            if (protocol == OutputProtocol::AntFec && !ant_.available())
-                return fail("ANT+ FE-C needs an ANT+ USB stick (web variant, USB-OTG port)");
-            config_.config().outputProtocol = protocol;
-            applyConfig();
-            return ok(status());
-        }
-        case CommandType::SetOutputServices: {
-            const bool ftms = command.text == "ftms";
-            if (!ftms && command.text != "ant") return fail("output services must select ftms or ant");
-            if (!ftms && !ant_.available()) return fail("ANT+ output is unavailable");
-            if (!validOutputServices(command.serviceMask, ftms))
-                return fail(ftms ? "FTMS services must be Auto or include bit 1; maximum mask is 31" :
-                                   "ANT services must be Auto or a mask from 1 to 31");
-            const auto profile = effectiveOutputProfile(config_.config().ftmsOutputProfile,
-                                                        bridge_.trainerState().profile);
-            auto& config = config_.config();
-            const auto previous = ftms ? config.ftmsOutputServices : config.antOutputServices;
-            const auto added = effectiveOutputServices(command.serviceMask) & ~effectiveOutputServices(previous);
-            if ((added & availableOutputServices(bridge_.trainerState(), profile, !ftms)) != added)
-                return fail("selected services require unavailable source metrics or a compatible output profile");
-            (ftms ? config.ftmsOutputServices : config.antOutputServices) = command.serviceMask;
-            applyConfig();
-            return ok(ftms && ftms_.restartRequired() ? "FTMS services selected; save and restart to apply" : status());
-        }
+        case CommandType::FtmsName:
+        case CommandType::FtmsProfile:
+        case CommandType::OutputProtocol:
+        case CommandType::SetOutputServices:
         case CommandType::Trainer:
-        case CommandType::FtmsInput: {
-            auto& config = config_.config();
-            bool* setting = command.type == CommandType::Trainer ? &config.simulatedTrainer : &config.ftmsInput;
-            *setting = command.flag;
+        case CommandType::FtmsInput:
+        case CommandType::Wifi:
+        case CommandType::WifiClear:
+        case CommandType::ApPassword:
+        case CommandType::Https: {
+            bool applyRuntime = false;
+            auto result = stageSetting(command, config_.config(), applyRuntime);
+            if (!result.ok || !applyRuntime) return result;
             applyConfig();
+            if (command.type == CommandType::FtmsName) return result;
+            if (command.type == CommandType::SetOutputServices &&
+                command.text == "ftms" && ftms_.restartRequired())
+                return ok("FTMS services selected; save and restart to apply");
             return ok(status());
         }
-        case CommandType::Wifi:
-            if (command.text.empty() || !ConfigStore::isValidSsid(command.text)) return fail("expected SSID of 1-32 bytes");
-            if (!ConfigStore::isValidPassword(command.text2, true))
-                return fail("password must be empty or 8-63 printable characters");
-            config_.config().wifiSsid = command.text;
-            if (!command.flag) config_.config().wifiPassword = command.text2;  // flag: keep the stored password
-            return ok("wifi: " + command.text + "; save and restart to apply");
-        case CommandType::WifiClear:
-            config_.config().wifiSsid.clear();
-            config_.config().wifiPassword.clear();
-            return ok("wifi cleared (access point only); save and restart to apply");
-        case CommandType::ApPassword:
-            if (!ConfigStore::isValidApPassword(command.text))
-                return fail("access point password must be 8-63 printable ASCII characters");
-            config_.config().apPassword = command.text;
-            return ok("access point password set; save and restart to apply");
-        case CommandType::Https:
-            config_.config().httpsEnabled = command.flag;
-            return ok(std::string("https ") + (command.flag ? "on" : "off") + "; save and restart to apply");
         case CommandType::Restart:
             restartRequested_ = true;
             return ok("restarting");
@@ -410,6 +396,81 @@ CommandResult BridgeController::execute(const Command& command) {
         }
     }
     return fail("unknown command; type help");
+}
+
+CommandResult BridgeController::stageSetting(const Command& command, BridgeConfig& config,
+                                             bool& applyRuntime) const {
+    switch (command.type) {
+        case CommandType::FtmsName: {
+            const auto& value = command.text;
+            if (value.empty() || value.size() > FtmsOutput::kMaxNameLength) return fail("expected 1-20 characters");
+            if (!ConfigStore::isValidFtmsName(value)) return fail("expected printable ASCII");
+            config.ftmsName = value;
+            applyRuntime = true;
+            return ok("ftms name: " + value);
+        }
+        case CommandType::FtmsProfile: {
+            FtmsOutputProfile profile;
+            if (!parseFtmsOutputProfile(command.text, profile))
+                return fail("profile must be auto, bike, treadmill, cross-trainer, rower, step-climber or stair-climber");
+            config.ftmsOutputProfile = profile;
+            applyRuntime = true;
+            return ok("output profile set");
+        }
+        case CommandType::OutputProtocol: {
+            OutputProtocol protocol;
+            if (!parseOutputProtocol(command.text, protocol)) return fail("output must be off, ble-ftms or ant-fec");
+            if (protocol == OutputProtocol::AntFec && !ant_.available())
+                return fail("ANT+ FE-C needs an ANT+ USB stick (web variant, USB-OTG port)");
+            config.outputProtocol = protocol;
+            applyRuntime = true;
+            return ok("output protocol set");
+        }
+        case CommandType::SetOutputServices: {
+            const bool ftms = command.text == "ftms";
+            if (!ftms && command.text != "ant") return fail("output services must select ftms or ant");
+            if (!ftms && !ant_.available()) return fail("ANT+ output is unavailable");
+            if (!validOutputServices(command.serviceMask, ftms))
+                return fail(ftms ? "FTMS services must be Auto or include bit 1; maximum mask is 31" :
+                                   "ANT services must be Auto or a mask from 1 to 31");
+            const auto profile = effectiveOutputProfile(config.ftmsOutputProfile,
+                                                        bridge_.trainerState().profile);
+            const auto previous = ftms ? config.ftmsOutputServices : config.antOutputServices;
+            const auto added = effectiveOutputServices(command.serviceMask) & ~effectiveOutputServices(previous);
+            if ((added & availableOutputServices(bridge_.trainerState(), profile, !ftms)) != added)
+                return fail("selected services require unavailable source metrics or a compatible output profile");
+            (ftms ? config.ftmsOutputServices : config.antOutputServices) = command.serviceMask;
+            applyRuntime = true;
+            return ok(ftms ? "FTMS services selected" : "ANT+ services selected");
+        }
+        case CommandType::Trainer:
+        case CommandType::FtmsInput: {
+            bool* setting = command.type == CommandType::Trainer ? &config.simulatedTrainer : &config.ftmsInput;
+            *setting = command.flag;
+            applyRuntime = true;
+            return ok(command.type == CommandType::Trainer ? "simulated trainer set" : "input source set");
+        }
+        case CommandType::Wifi:
+            if (command.text.empty() || !ConfigStore::isValidSsid(command.text)) return fail("expected SSID of 1-32 bytes");
+            if (!ConfigStore::isValidPassword(command.text2, true))
+                return fail("password must be empty or 8-63 printable characters");
+            config.wifiSsid = command.text;
+            if (!command.flag) config.wifiPassword = command.text2;  // flag: keep the stored password
+            return ok("wifi: " + command.text + "; save and restart to apply");
+        case CommandType::WifiClear:
+            config.wifiSsid.clear();
+            config.wifiPassword.clear();
+            return ok("wifi cleared (access point only); save and restart to apply");
+        case CommandType::ApPassword:
+            if (!ConfigStore::isValidApPassword(command.text))
+                return fail("access point password must be 8-63 printable ASCII characters");
+            config.apPassword = command.text;
+            return ok("access point password set; save and restart to apply");
+        case CommandType::Https:
+            config.httpsEnabled = command.flag;
+            return ok(std::string("https ") + (command.flag ? "on" : "off") + "; save and restart to apply");
+        default: return fail("not a configuration setting");
+    }
 }
 
 StatusView BridgeController::statusView() const {

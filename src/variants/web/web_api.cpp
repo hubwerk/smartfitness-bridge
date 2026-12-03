@@ -375,16 +375,8 @@ std::vector<std::string> ApiExchange::process(BridgeController& ui, std::size_t 
     std::vector<std::string> messages;
     Job job;
     for (std::size_t count = 0; count < maxJobs && queue_.pop(job); ++count) {
-        CommandResult combined{true, ""};
-        for (const auto& command : job.commands) {
-            const CommandResult result = ui.execute(command);
-            if (!combined.message.empty()) combined.message += "; ";
-            combined.message += result.message;
-            if (!result.ok) {
-                combined.ok = false;
-                break;  // later commands (e.g. save) must not run after a rejected one
-            }
-        }
+        const auto combined = job.endpoint == "config" ? ui.configure(job.commands)
+                                                       : ui.execute(job.commands.front());
         const std::string json = resultJson(job.id, true, combined);
 #ifdef ARDUINO
         DBG_SERIAL.printf("[API] %s %s\n", job.endpoint.c_str(), combined.ok ? "succeeded" : "failed");

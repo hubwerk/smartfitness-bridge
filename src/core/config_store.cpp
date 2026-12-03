@@ -106,16 +106,18 @@ ConfigLoadResult ConfigStore::load() {
 }
 
 ConfigSaveResult ConfigStore::save() {
-    if (!isValid(config_)) return ConfigSaveResult::Invalid;
-    auto data = serialize(config_);
-    if (data == persisted_) {
-        saved_ = config_;
-        return ConfigSaveResult::Unchanged;
-    }
-    if (!backend_.write(data)) return ConfigSaveResult::Failed;
-    persisted_ = std::move(data);
+    return save(config_);
+}
+
+ConfigSaveResult ConfigStore::save(const BridgeConfig& candidate) {
+    if (!isValid(candidate)) return ConfigSaveResult::Invalid;
+    auto data = serialize(candidate);
+    const bool changed = data != persisted_;
+    if (changed && !backend_.write(data)) return ConfigSaveResult::Failed;
+    if (changed) persisted_ = std::move(data);
+    config_ = candidate;
     saved_ = config_;
-    return ConfigSaveResult::Written;
+    return changed ? ConfigSaveResult::Written : ConfigSaveResult::Unchanged;
 }
 
 bool ConfigStore::pairSource(const PairedSourceDevice& source, const std::string& name,
