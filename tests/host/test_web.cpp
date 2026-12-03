@@ -285,6 +285,16 @@ void testPairOverrideAndExclusion() {
     rig.backend.failWrites = true;
     assert(rig.ui.handleCommand("pair aa:00:00:00:00:35 hrs") == "pairing not persisted (storage write failed)");
     assert(rig.ble.pairedDevice().adapterId == "cps");
+    // A failed unpair keeps the pairing everywhere instead of forgetting it only until the next boot.
+    assert(contains(rig.ui.handleCommand("unpair"), "unpair not persisted (storage write failed); pairing kept"));
+    assert(rig.config.hasPairedDevice() && rig.ble.pairedDevice().adapterId == "cps");
+    assert(parse(rig.statusJson())["input"]["paired"]["adapter"] == "cps");
+    rig.backend.failWrites = false;
+    assert(!contains(rig.ui.handleCommand("unpair"), "not persisted"));
+    assert(!rig.config.hasPairedDevice() && !rig.ble.pairedDevice().valid);
+    ConfigStore rebooted(rig.backend);
+    rebooted.begin();
+    assert(!rebooted.hasPairedDevice());
 }
 
 void testWifiCommands() {

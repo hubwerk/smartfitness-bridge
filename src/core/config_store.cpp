@@ -141,16 +141,18 @@ bool ConfigStore::pairSource(const PairedSourceDevice& source, const std::string
 }
 
 bool ConfigStore::unpair() {
-    config_.pairedDeviceName.clear();
-    config_.pairedSource = {};
-    config_.pairedAdapterId.clear();
-    config_.pairedAdvertisedServices.clear();
     BridgeConfig next = saved_;
     next.pairedDeviceName.clear();
     next.pairedSource = {};
     next.pairedAdapterId.clear();
     next.pairedAdvertisedServices.clear();
-    return persistPartial(next);
+    // Persist first: a pairing that survives in storage must not look forgotten.
+    if (!persistPartial(next)) return false;
+    config_.pairedDeviceName.clear();
+    config_.pairedSource = {};
+    config_.pairedAdapterId.clear();
+    config_.pairedAdvertisedServices.clear();
+    return true;
 }
 
 bool ConfigStore::persistPartial(const BridgeConfig& next) {
