@@ -348,7 +348,7 @@ CommandResult BridgeController::execute(const Command& command) {
 #endif
             }
             bridge_.loop();
-            return persisted ? ok(status()) : fail("unpair not persisted (storage write failed); " + status());
+            return persisted ? ok(status()) : fail("unpair not persisted (storage write failed); pairing kept; " + status());
         }
         case CommandType::Save: return saveResult(config_.save());
         case CommandType::Load: {

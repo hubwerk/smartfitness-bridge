@@ -1022,7 +1022,7 @@ Settings changed on the console are edited in RAM; `status` ends with `unsaved=1
 |---|---|
 | `save` | Writes the configuration to NVS. Nothing is written when the stored record would not change. |
 | `load` | Reloads the configuration from NVS (discarding unsaved edits) and applies it. |
-| `unpair` | Disconnects, clears the paired device and persists only that change immediately. |
+| `unpair` | Disconnects, clears the paired device and persists only that change immediately. If the write fails, the device stays paired (disconnected). |
 | `factory-reset` | Disconnects, restores the defaults, then erases the whole NVS partition (configuration, TLS certificate, HMI preferences, Wi-Fi data), the LittleFS partition (debug log) and the core dump, and restarts. |
 
 On boot the stored configuration is loaded before the outputs are enabled, so `ftms-name`, the output-profile override, the output protocol, the FTMS input toggle, the simulated trainer flag and the pairing survive a reboot. A missing, corrupt or unknown-version record falls back to the defaults (the record is replaced on the next `save`).

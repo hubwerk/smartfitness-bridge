@@ -87,7 +87,7 @@ public:
     // BLE input; persists only that change (other unsaved edits stay unsaved).
     bool pairSource(const PairedSourceDevice& source, const std::string& name, const std::string& adapterId,
                     const std::vector<std::string>& advertisedServices = {});
-    // Clears the paired device and persists only that change.
+    // Clears the paired device and persists only that change; on a failed write the pairing is kept.
     bool unpair();
     // Erases all stored configuration and restores defaults.
     bool factoryReset();
