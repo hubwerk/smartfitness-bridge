@@ -637,6 +637,7 @@ def render(browser, output, name, width, height):
     expect(page.locator("#fw-installed")).to_have_text("0.4.0 · release · slot app1")
     expect(page.locator("#fw-note")).to_contain_text("New firmware on probation")
     expect(page.locator("#fw-progress")).to_be_hidden()
+    page.locator("#toast").evaluate("e => e.style.display='none'")  # covers #advanced on mobile
     page.locator("#advanced summary").click()
     page.once("dialog", lambda dialog: dialog.accept())
     command("#btn-sim", "simulate")
