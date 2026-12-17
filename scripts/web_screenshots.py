@@ -264,6 +264,8 @@ def render(browser, output, name, width, height):
     page.goto(ORIGIN)
     expect(page.locator("#m-power")).to_have_text("214")
     expect(page.locator("#c-ftmsName")).to_have_value("SmartFitness")
+    assert page.evaluate("document.fonts.ready.then(() => document.fonts.check('600 14px Inter'))"), \
+        "Embedded Inter font not loaded"
     assert "/debug/log" not in page.content()
     assert page.locator('[role="tab"]').count() == 3
     assert page.evaluate("""() => {const ids=[...document.querySelectorAll('[id]')].map(e=>e.id);

@@ -6,6 +6,7 @@ Output: include/generated/web_assets.h (generated, not committed). The gzip
 stream is deterministic (no timestamp/file name) so builds are reproducible.
 """
 
+import base64
 import gzip
 import io
 import os
@@ -18,6 +19,10 @@ except NameError:
     ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 SOURCE = os.path.join(ROOT, "src", "variants", "web", "assets", "index.html")
+# Inter (SIL OFL 1.1, assets/fonts/Inter-OFL.txt), Latin subset, inlined as a data URI
+# so the UI looks the same on every client without a font request.
+FONT = os.path.join(ROOT, "assets", "fonts", "Inter-Latin-Variable.woff2")
+FONT_PLACEHOLDER = "__INTER_WOFF2_BASE64__"
 TARGET = os.path.join(ROOT, "include", "generated", "web_assets.h")
 
 
@@ -45,6 +50,11 @@ def render(payload: bytes) -> str:
 def web_content(debug_web: bool = False) -> str:
     with open(SOURCE, encoding="utf-8") as handle:
         source = handle.read()
+    with open(FONT, "rb") as handle:
+        font = base64.b64encode(handle.read()).decode("ascii")
+    if source.count(FONT_PLACEHOLDER) != 1:
+        raise ValueError(f"{SOURCE} must contain {FONT_PLACEHOLDER} exactly once")
+    source = source.replace(FONT_PLACEHOLDER, font)
     return re.sub(
         r"^(?:<!--|//|/\*) #ifdef DEBUG_WEB(?: -->| \*/)?\n(.*?)^(?:<!--|//|/\*) #endif(?: -->| \*/)?\n",
         lambda match: match[1] if debug_web else "",
