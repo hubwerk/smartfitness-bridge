@@ -24,6 +24,7 @@
 #include "web_api.h"
 #include "bridge_controller.h"
 #include "captive_dns.h"
+#include "firmware_update.h"
 #include "web_json.h"
 #include "web_request.h"
 #include "wifi_policy.h"
@@ -1066,6 +1067,144 @@ void testCaptiveDns() {
     assert(!dns.reply(bad.data(), bad.size(), reply));
 }
 
+
+void testFirmwareVersions() {
+    namespace fw = web::firmware;
+    const auto order = [](const char* a, const char* b) {
+        int result = 99;
+        assert(fw::compareVersions(a, b, result));
+        return result;
+    };
+    assert(order("0.1.0", "v0.1.0") == 0);
+    assert(order("v0.2.0", "0.1.9") == 1);
+    assert(order("0.10.0", "0.9.0") == 1);
+    assert(order("1.0.0", "1.0.1") == -1);
+    assert(order("1.0.0-rc.1", "1.0.0") == -1);
+    assert(order("1.0.0-alpha", "1.0.0-alpha.1") == -1);
+    assert(order("1.0.0-alpha.2", "1.0.0-alpha.10") == -1);
+    assert(order("1.0.0-2", "1.0.0-beta") == -1);
+    assert(order("1.0.0+abc", "1.0.0") == 0);
+    int result = 0;
+    for (const auto* bad : {"", "v", "1", "1.2", "1.2.3.4", "ci-abc1234", "1.x.0", "1.2.3-", "1.2.3-a..b", "01234567890.0.0"})
+        assert(!fw::compareVersions(bad, "1.0.0", result));
+    assert(fw::assetName("v0.2.0", false) == "smartfitness-bridge-v0.2.0-esp32s3dev.bin");
+    assert(fw::assetName("v0.2.0", true) == "smartfitness-bridge-v0.2.0-esp32s3dev-debug.bin");
+}
+
+void testFirmwareRelease() {
+    namespace fw = web::firmware;
+    const std::string json = R"({"url":"x","tag_name":"v0.2.0","html_url":"https://github.com/r/releases/tag/v0.2.0",
+        "draft":false,"prerelease":false,"published_at":"2025-01-02T03:04:05Z","author":{"login":"a"},"body":"notes",
+        "assets":[{"name":"smartfitness-bridge-v0.2.0-esp32s3dev.zip","browser_download_url":"https://x/a.zip","size":5},
+                  {"name":"smartfitness-bridge-v0.2.0-esp32s3dev-debug.bin","browser_download_url":"https://x/d.bin","size":7},
+                  {"name":"smartfitness-bridge-v0.2.0-esp32s3dev.bin","browser_download_url":"https://x/r.bin","size":1234567}]})";
+    fw::Release release;
+    std::string error;
+    assert(fw::parseLatestRelease(json, false, release, error));
+    assert(release.tag == "v0.2.0" && release.publishedAt == "2025-01-02T03:04:05Z");
+    assert(release.assetUrl == "https://x/r.bin" && release.assetSize == 1234567);
+    assert(fw::parseLatestRelease(json, true, release, error));
+    assert(release.assetUrl == "https://x/d.bin" && release.assetSize == 7);
+
+    // v0.1.0 only published zip archives: the release is shown, but cannot be installed online.
+    assert(fw::parseLatestRelease(R"({"tag_name":"v0.1.0","assets":[{"name":"smartfitness-bridge-v0.1.0-esp32s3dev.zip"}]})",
+                                  false, release, error));
+    assert(release.tag == "v0.1.0" && release.assetUrl.empty());
+    // Only HTTPS download URLs are accepted.
+    assert(fw::parseLatestRelease(R"({"tag_name":"v1.0.0","assets":[{"name":"smartfitness-bridge-v1.0.0-esp32s3dev.bin",
+        "browser_download_url":"http://x/r.bin"}]})", false, release, error));
+    assert(release.assetUrl.empty());
+    for (const auto* bad : {"", "[]", "{\"message\":\"Not Found\"}", "{\"tag_name\":\"nightly\"}",
+                            "{\"tag_name\":\"v1.0.0\",\"prerelease\":true}", "{\"tag_name\":\"v1.0.0\",\"draft\":true}"}) {
+        error.clear();
+        assert(!fw::parseLatestRelease(bad, false, release, error));
+        assert(!error.empty());
+    }
+}
+
+void testFirmwareMarker() {
+    namespace fw = web::firmware;
+    const auto scan = [](const std::string& image, std::size_t piece) {
+        fw::MarkerScanner scanner;
+        for (std::size_t offset = 0; offset < image.size(); offset += piece) {
+            const std::size_t length = std::min(piece, image.size() - offset);
+            scanner.feed(reinterpret_cast<const std::uint8_t*>(image.data() + offset), length);
+        }
+        return scanner;
+    };
+    const std::string image = std::string("\xe9\x05SSFB-FSFB-FW|\0SFB-FW|web\0SFB-FW|a|b|c\0SFB-FW|web|0.3.0\0SFB-FW|hmi|9.9.9\0", 81);
+    for (const std::size_t piece : {std::size_t(1), std::size_t(3), std::size_t(7), image.size()}) {
+        const auto scanner = scan(image, piece);
+        assert(scanner.found());
+        assert(scanner.variant() == "web" && scanner.version() == "0.3.0");
+    }
+    std::string error;
+    assert(fw::acceptImage(scan(image, 5), error));
+    assert(!fw::acceptImage(scan(std::string("SFB-FW|hmi|1.0.0\0", 17), 4), error));
+    assert(error.find("hmi") != std::string::npos);
+    assert(!fw::acceptImage(scan("no marker here", 4), error));
+    assert(!scan(std::string("SFB-FW|web|1.0\n0\0", 17), 1).found());  // control characters
+    assert(!scan("SFB-FW|web|" + std::string(fw::MarkerScanner::kMaxPayload, '1') + '\0', 9).found());
+    assert(!scan("SFB-FW|web|1.0.0", 4).found());  // unterminated
+}
+
+void testFirmwareJson() {
+    namespace fw = web::firmware;
+    fw::FirmwareView view;
+    view.version = "0.3.0";
+    view.running = {"app0", "pending-verify", "0.3.0", "web", true};
+    view.other = {"app1", "aborted", "0.4.0", "web", true};
+    view.pendingVerify = true;
+    view.verifyRemainingMs = 1500;
+    view.rolledBack = true;
+    auto document = parse(fw::firmwareJson(view));
+    assert(document["type"] == "firmware" && document["build"] == "release");
+    assert(document["repository"] == "hubwerk/smartfitness-bridge");
+    assert(document["running"]["slot"] == "app0" && document["other"]["version"] == "0.4.0");
+    assert(document["verifyRemainingMs"] == 1500 && document["rolledBack"] == true);
+    assert(document["online"]["state"] == "idle" && document["online"]["latest"].isNull());
+    assert(document["update"]["state"] == "idle" && document["update"]["source"].isNull());
+
+    view.online = fw::OnlineState::Ok;
+    view.release = {"v0.4.0", "https://github.com/r", "2025-01-02T03:04:05Z", "https://x/r.bin", 1234};
+    view.update = fw::UpdateState::Downloading;
+    view.updateSource = "online";
+    view.received = 100;
+    view.total = 1234;
+    document = parse(fw::firmwareJson(view));
+    assert(document["online"]["latest"] == "v0.4.0" && document["online"]["newer"] == true);
+    assert(document["online"]["assetAvailable"] == true && document["online"]["assetSize"] == 1234);
+    assert(document["online"]["asset"] == "smartfitness-bridge-v0.4.0-esp32s3dev.bin");
+    assert(document["update"]["state"] == "downloading" && document["update"]["received"] == 100);
+
+    view.release.tag = "v0.3.0";
+    view.release.assetUrl.clear();
+    assert(parse(fw::firmwareJson(view))["online"]["newer"] == false);
+    assert(parse(fw::firmwareJson(view))["online"]["assetAvailable"] == false);
+    view.version = "ci-abc1234";
+    assert(parse(fw::firmwareJson(view))["online"]["newer"] == true);
+    view.online = fw::OnlineState::Error;
+    view.onlineMessage = "offline";
+    document = parse(fw::firmwareJson(view));
+    assert(document["online"]["message"] == "offline" && document["online"]["latest"].isNull());
+}
+
+void testUploadRequest() {
+    const auto policy = [](const std::string& type, std::size_t length, const std::string& origin = "",
+                           bool chunked = false) {
+        return web::uploadRequestStatus(type, !origin.empty(), origin, "192.168.1.12", "192.168.4.1", chunked, length,
+                                        1000);
+    };
+    assert(policy("application/octet-stream", 1000) == 200);
+    assert(policy(" Application/Octet-Stream ", 1, "https://smartfitness.local") == 200);
+    assert(policy("application/octet-stream", 10, "https://evil.example") == 403);
+    for (const auto* type : {"application/json", "multipart/form-data", "text/plain", ""})
+        assert(policy(type, 10) == 415);
+    assert(policy("application/octet-stream", 0) == 400);
+    assert(policy("application/octet-stream", 10, "", true) == 400);
+    assert(policy("application/octet-stream", 1001) == 413);
+    assert(std::string(web::statusLine(409)) == "409 Conflict");
+}
 }  // namespace
 
 void runWebTests() {
@@ -1086,4 +1225,9 @@ void runWebTests() {
     testBodyReceipt();
     testHttpsRedirect();
     testCaptiveDns();
+    testFirmwareVersions();
+    testFirmwareRelease();
+    testFirmwareMarker();
+    testFirmwareJson();
+    testUploadRequest();
 }

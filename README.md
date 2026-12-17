@@ -63,6 +63,15 @@ repository's Antonio font ([SIL Open Font License](assets/fonts/OFL.txt)).
 5. Connect your training app or display to the bridge and start a workout from
    that app. The bridge does not start treadmill belts.
 
+**Firmware updates:** **System → Firmware information** compares the installed
+firmware with the latest GitHub release and installs a newer one over Wi-Fi, or
+installs a `.bin` file chosen on your computer. Updates use two firmware slots
+(A/B): if a new firmware does not start properly, the bridge returns to the
+previous one by itself. To switch slots by hand, press RESET, then immediately
+hold BOOT for 3 s. Firmware v0.1.0 predates these updates; install a newer
+release over USB once. See the
+[developer guide](docs/developer-guide.md#firmware-updates-ota).
+
 ### CrowPanel HMI variant
 
 1. Wake the fitness device and disconnect other apps from it.

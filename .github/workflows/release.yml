@@ -66,6 +66,10 @@ jobs:
           pio run -e ${{ matrix.env }}
           # The image must report the version it was built for.
           grep -aqF "$version" ".pio/build/${{ matrix.env }}/firmware.bin"
+          # Web images carry the marker the bridge requires for online/file updates.
+          if [ "${{ matrix.env }}" = esp32s3dev ]; then
+            grep -aqF "SFB-FW|web|$version" ".pio/build/${{ matrix.env }}/firmware.bin"
+          fi
       - name: Package firmware
         env:
           NAME: smartfitness-bridge-${{ env.TAG }}-${{ matrix.env }}${{ matrix.debug_web && '-debug' || '' }}
@@ -81,10 +85,14 @@ jobs:
             0x0 "$BUILD/bootloader.bin" 0x8000 "$BUILD/partitions.bin" \
             0xe000 "$boot_app0" 0x10000 "$BUILD/firmware.bin"
           (cd dist && zip -r "$NAME.zip" "$NAME")
+          # Application image alone: online update (web UI) and "Install file" (OTA slot).
+          cp "$BUILD/firmware.bin" "dist/$NAME.bin"
       - uses: actions/upload-artifact@v4.6.2
         with:
           name: release-${{ matrix.env }}${{ matrix.debug_web && '-debug' || '' }}
-          path: dist/*.zip
+          path: |
+            dist/*.zip
+            dist/*.bin
           if-no-files-found: error
 
   release:
@@ -109,5 +117,5 @@ jobs:
           else
             args+=(--verify-tag)
           fi
-          gh release create "$TAG" dist/*.zip -R "$GITHUB_REPOSITORY" \
+          gh release create "$TAG" dist/*.zip dist/*.bin -R "$GITHUB_REPOSITORY" \
             --title "$TAG" --generate-notes "${args[@]}"

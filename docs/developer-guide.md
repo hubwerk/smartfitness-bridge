@@ -27,7 +27,7 @@ a selectable output protocol: BLE FTMS or off, plus ANT+ FE-C with optional
 sensor channels on the web variant (see [ANT+ output](#ant-output)).
 ANT+ FE-C over the USB stick is verified on
 hardware (see below); the UART transport is implemented but unverified on hardware.
-OTA is not implemented.
+The web variant supports A/B over-the-air firmware updates (see [Firmware updates (OTA)](#firmware-updates-ota)); the HMI variant is flashed over USB only.
 
 **Hardware test status** (the single place where hardware verification is tracked;
 see the [supported-device table](#supported-devices-and-new-protocols)):
@@ -275,8 +275,10 @@ Pushing a tag `v*` (e.g. `git tag v0.1.0 && git push origin v0.1.0`) runs
 `.github/workflows/release.yml`. Without Git (e.g. from GitHub Mobile), open
 **Actions → Release → Run workflow**, select `main` and enter the new tag; the tag
 is created on that branch. The workflow builds all CI variants and creates a GitHub
-release with one ZIP per variant (tags containing `-`, e.g. `v0.2.0-rc1`, become
-pre-releases). The firmware reports the tag without `v` as its version
+release with one ZIP per variant plus the bare application image
+`smartfitness-bridge-<tag>-<env>[-debug].bin` per variant (used by the web
+variant's online and file updates; tags containing `-`, e.g. `v0.2.0-rc1`, become
+pre-releases and are not offered as online updates). The firmware reports the tag without `v` as its version
 (`-DSMARTFITNESS_VERSION_RAW`, checked against the built image). Each ZIP contains `factory.bin` for blank boards plus the separate
 images:
 
@@ -745,7 +747,7 @@ resources) has three tabs:
 
 - **Training:** all six effective machine profiles have a primary arc, two secondary values, four metric cards and a five-minute browser-local history. Values appear once. Missing or stale readings show `–`. Compact power/resistance/incline/speed controls follow `controls` and `canControl`; the asynchronous result is separate from the confirmed target. Speed changes require confirmation. Pause/Stop are omitted because the web API has no such commands.
 - **Connections:** add/change device opens scan and adapter selection; pairing is saved immediately. Technical details separate advertised services from actual subscription state. The bridge output card groups name, format, profile and BLE services/ANT+ channels with one Save output action. Unavailable services remain disabled; Auto retains baseline FTMS/FE-C-only behavior. BLE topology changes still require save, restart and client re-pairing. FE-C plus Power warns about duplicate power sources. Receiving app connection and control ownership are displayed separately.
-- **System:** Wi-Fi scan/credentials, AP password, HTTPS, restart, factory reset and firmware. Network changes apply after restart: once the SSID, Wi-Fi/AP password or HTTPS differs from the saved configuration, or saved network settings are not yet active (`networkRestartPending`), the save button reads **Save & restart**, asks for confirmation, saves, restarts and tells where to reconnect (other system edits keep a plain **Save system**). Output and system edits are tracked separately and preserved across navigation and WebSocket configuration updates. Factory reset has two confirmations. **Advanced** is collapsed by default and contains simulation and, in `DEBUG_WEB` builds, diagnostic logs.
+- **System:** Wi-Fi scan/credentials, AP password, HTTPS, restart, factory reset and **Firmware information** (installed version, latest GitHub release, online update and file update; see [Firmware updates (OTA)](#firmware-updates-ota)). Network changes apply after restart: once the SSID, Wi-Fi/AP password or HTTPS differs from the saved configuration, or saved network settings are not yet active (`networkRestartPending`), the save button reads **Save & restart**, asks for confirmation, saves, restarts and tells where to reconnect (other system edits keep a plain **Save system**). Output and system edits are tracked separately and preserved across navigation and WebSocket configuration updates. Factory reset has two confirmations. **Advanced** is collapsed by default and contains simulation and, in `DEBUG_WEB` builds, diagnostic logs.
 
 The [web design and gallery](hmi/README.md#web-design) describe responsive layouts,
 metric units, profile mapping and history limits. All history is collected from
@@ -781,6 +783,10 @@ save changes nothing.
 | POST | `/api/factory-reset`, `/api/restart` | `{}` | Factory reset / reboot |
 | POST | `/api/wifi-scan` | `{}` | `202 {"scanning":true}`; scan Wi-Fi networks for 15 s (repeated sweeps over channels 1–13 merged by SSID, strongest signal first; each channel is scanned separately with 100 ms dwell and 250 ms back on the home channel in between, so the access point stays reachable; a single sweep while the station is connected or the access point has clients; a station still connecting pauses until the scan ends) |
 | GET | `/api/wifi-scan/results` | – | `{"type":"wifi-scan","scanning":…,"networks":[{"ssid","rssi","secure"}]}` (max. 32, hidden networks omitted) |
+| GET | `/api/firmware` | – | Firmware information, see [Firmware updates (OTA)](#firmware-updates-ota) |
+| POST | `/api/firmware/check` | `{}` | `202` + firmware information; the bridge asks GitHub for the latest release in the background (`503` without internet, `409` while busy) |
+| POST | `/api/firmware/install` | `{}` | `202` + firmware information; downloads and installs the checked release image, then restarts |
+| POST | `/api/firmware/upload` | raw image, `Content-Type: application/octet-stream` | `200` + firmware information after the image is written and verified, then restarts; `413` too large, `422` invalid image, `409` busy |
 | GET | `/api/result?id=1` | – | Poll queued command result; see below |
 | GET | `/` | – | Gzipped HTML/JS/CSS app (`200`, not JSON) |
 | GET | `/generate_204`, `/hotspot-detect.html`, `/connecttest.txt`, `/ncsi.txt` | – | Captive-portal `302` redirect to AP IP |
@@ -1014,6 +1020,62 @@ command results remain retrievable through `/api/result` even if not broadcast.
 GET snapshots are updated independently of WebSocket congestion.
 Early GET/WS snapshots can be `{}` before
 the main loop first publishes them. The socket is server-to-client only.
+
+## Firmware updates (OTA)
+
+The web variant (`FirmwareOta`, `include/variants/web/firmware_ota.h`; pure logic in
+`firmware_update.h`, host tested) updates itself A/B style. The 16 MB partition
+table has two application slots, `app0` and `app1`; an update is always written to
+the slot that is **not** running, verified, and only then selected for the next boot.
+The running firmware stays untouched until the new one has proven itself.
+
+- **System → Firmware information** shows the installed version, build and slot,
+  the other slot's firmware and state, and (after **Check for updates**) the latest
+  final release of `hubwerk/smartfitness-bridge` on GitHub.
+- **Install vX & restart** appears when that release is newer. The bridge itself
+  downloads `smartfitness-bridge-<tag>-esp32s3dev.bin` (`…-esp32s3dev-debug.bin` in
+  `DEBUG_WEB` builds) from the release over HTTPS, so it needs a Wi-Fi network with
+  internet access (station mode); the browser does not. Server certificates are
+  checked against the root CAs in `github_root_ca.h` (GitHub's USERTrust/Sectigo and
+  DigiCert roots plus spares). GitHub allows 60 unauthenticated API requests per
+  hour and IP.
+- **Install file** uploads a `.bin` from the computer (`POST /api/firmware/upload`)
+  for offline installation, older versions or own builds (`.pio/build/esp32s3dev/firmware.bin`).
+- Only web firmware images are accepted: each contains the marker
+  `SFB-FW|web|<version>`, and the image checksum/hash must be valid. Images
+  without the marker (HMI builds, foreign files, and web releases up to v0.1.0,
+  which predate OTA) are rejected; install those over USB.
+- **Rollback:** a new image starts on probation (`pending-verify`). It is confirmed
+  after the web server has run for 60 s, or when a restart is requested from the UI.
+  If it crashes or resets before that, the bootloader marks it aborted and starts the
+  previous firmware again; if it is still unconfirmed after 5 minutes (e.g. it hangs),
+  it rolls back itself. The UI then reports that the other slot did not start properly.
+  Arduino's automatic confirmation is disabled via `verifyRollbackLater()`.
+- **Manual slot switch:** press **RESET**, release it, then immediately press and hold
+  **BOOT** (GPIO0) for 3 s (the bridge checks the button about one second after reset;
+  holding BOOT *while* releasing RESET enters the ROM download mode instead). The bridge
+  then boots the firmware in the other slot, which again starts on probation. The serial
+  log shows `[OTA]` messages.
+- USB flashing (`pio run -t upload` or `factory.bin`) writes `app0` and keeps working
+  as before; flashing `factory.bin` also resets the slot selection (`boot_app0.bin`).
+
+`GET /api/firmware` example:
+
+```json
+{"type":"firmware","version":"0.3.0","variant":"web","build":"release","repository":"hubwerk/smartfitness-bridge",
+ "running":{"slot":"app0","state":"valid","bootable":true,"version":"0.3.0","variant":"web"},
+ "other":{"slot":"app1","state":"aborted","bootable":true,"version":"0.4.0","variant":"web"},
+ "pendingVerify":false,"rolledBack":true,
+ "online":{"state":"ok","latest":"v0.4.0","url":"https://github.com/hubwerk/smartfitness-bridge/releases/tag/v0.4.0",
+           "published":"2025-06-01T10:00:00Z","asset":"smartfitness-bridge-v0.4.0-esp32s3dev.bin",
+           "assetAvailable":true,"assetSize":1572864,"newer":true},
+ "update":{"state":"idle","received":0,"total":0}}
+```
+
+`online.state` is `idle`, `checking`, `ok` or `error` (`message` explains errors);
+`update.state` is `idle`, `preparing`, `downloading`, `uploading`, `verifying`,
+`rebooting` or `error`. Slot `state` values: `new`, `pending-verify`, `valid`,
+`invalid`, `aborted`, `undefined` (never switched by OTA), `unused`.
 
 ## Persistent configuration
 Settings changed on the console are edited in RAM; `status` ends with `unsaved=1` while they differ from the stored configuration.

@@ -124,6 +124,21 @@ CONFIG = {
     "wifiPasswordSet": True, "apPasswordDefault": True, "https": True, "unsaved": False,
     "networkRestartPending": False,
 }
+# GET /api/firmware (src/variants/web/firmware_update.cpp firmwareJson).
+FIRMWARE = {
+    "type": "firmware", "version": "0.3.0", "variant": "web", "build": "release",
+    "repository": "hubwerk/smartfitness-bridge",
+    "running": {"slot": "app0", "state": "valid", "bootable": True, "version": "0.3.0", "variant": "web"},
+    "other": {"slot": "app1", "state": "aborted", "bootable": True, "version": "0.2.0", "variant": "web"},
+    "pendingVerify": False, "rolledBack": True,
+    "online": {"state": "idle"},
+    "update": {"state": "idle", "received": 0, "total": 0},
+}
+FIRMWARE_ONLINE = {
+    "state": "ok", "latest": "v0.4.0", "url": "https://github.com/hubwerk/smartfitness-bridge/releases/tag/v0.4.0",
+    "published": "2025-06-01T10:00:00Z", "asset": "smartfitness-bridge-v0.4.0-esp32s3dev.bin",
+    "assetAvailable": True, "assetSize": 1572864, "newer": True,
+}
 WIFI_SCAN = {
     "type": "wifi-scan", "scanning": False,
     "networks": [{"ssid": "Training room", "rssi": -45, "secure": True},
@@ -169,6 +184,8 @@ def render(browser, output, name, width, height):
     reject_control = True
     reject_config = False
     stalled_wifi_polls = []
+    firmware = json.loads(json.dumps(FIRMWARE))
+    firmware_posts, uploads, firmware_after_poll = [], [], []
     failing_wifi_posts = [1]  # the first scan request fails like a dropped TLS handshake  # routes left pending to emulate requests stalled on the radio
     page.on("pageerror", lambda error: errors.append(str(error)))
 
@@ -196,6 +213,32 @@ def render(browser, output, name, width, height):
                 stalled_wifi_polls.append(request_route)
             else:
                 request_route.fulfill(json=WIFI_SCAN)
+        elif url.path == "/api/firmware":
+            request_route.fulfill(json=firmware)
+            if firmware_after_poll:
+                firmware.update(firmware_after_poll.pop(0))
+        elif url.path in ("/api/firmware/check", "/api/firmware/install"):
+            assert request.headers["content-type"] == "application/json"
+            endpoint = url.path.rsplit("/", 1)[1]
+            firmware_posts.append(endpoint)
+            if endpoint == "check":
+                firmware["online"] = {"state": "checking"}
+                firmware_after_poll.append({"online": FIRMWARE_ONLINE})
+            else:
+                firmware["update"] = {"state": "downloading", "source": "online", "received": 786432, "total": 1572864}
+                firmware_after_poll.extend([
+                    {"update": {"state": "rebooting", "source": "online", "received": 1572864, "total": 1572864,
+                                "message": "firmware 0.4.0 installed; restarting"}},
+                    {**FIRMWARE, "version": "0.4.0", "rolledBack": False, "pendingVerify": True,
+                     "verifyRemainingMs": 42000,
+                     "running": {**FIRMWARE["running"], "slot": "app1", "state": "pending-verify", "version": "0.4.0"},
+                     "other": {**FIRMWARE["other"], "slot": "app0", "state": "valid", "version": "0.3.0"}}])
+            request_route.fulfill(status=202, json=firmware)
+        elif url.path == "/api/firmware/upload":
+            assert request.headers["content-type"] == "application/octet-stream"
+            uploads.append(len(request.post_data_buffer))
+            request_route.fulfill(status=422, json={
+                "error": "not a SmartFitness Bridge web firmware (or too old for web updates; flash it over USB)"})
         elif request.method == "POST":
             endpoint = url.path.removeprefix("/api/")
             body = request.post_data_json
@@ -561,9 +604,39 @@ def render(browser, output, name, width, height):
     page.locator("#btn-reset").click()
     assert len(dialogs) == 2 and len(commands) == before
     page.remove_listener("dialog", cancel_second)
+    # Firmware information: installed vs. latest release, upload and online update.
+    expect(page.locator("#fw-installed")).to_have_text("0.3.0 · release · slot app0")
+    expect(page.locator("#fw-latest")).to_have_text("Not checked")
+    expect(page.locator("#fw-other")).to_have_text("0.2.0 · slot app1 (aborted)")
+    expect(page.locator("#fw-note")).to_contain_text("did not start properly")
+    expect(page.locator("#btn-fw-install")).to_be_hidden()
+    expect(page.locator("#btn-fw-upload")).to_be_disabled()
+    page.locator("#fw-file").set_input_files(files=[{"name": "old.bin", "mimeType": "application/octet-stream",
+                                                     "buffer": b"\xe9" + bytes(4095)}])
+    expect(page.locator("#btn-fw-upload")).to_be_enabled()
+    page.once("dialog", lambda dialog: dialog.dismiss())
+    page.locator("#btn-fw-upload").click()
+    assert uploads == []
+    page.once("dialog", lambda dialog: dialog.accept())
+    page.locator("#btn-fw-upload").click()
+    expect(page.locator("#toast")).to_contain_text("Firmware upload failed: not a SmartFitness Bridge web firmware")
+    assert uploads == [4096], uploads
+    expect(page.locator("#btn-fw-upload")).to_be_disabled()  # the file selection is cleared
+    page.locator("#btn-fw-check").click()
+    expect(page.locator("#fw-latest")).to_have_text("0.4.0 · 2025-06-01 · update available")
+    expect(page.locator("#btn-fw-install")).to_have_text("Install v0.4.0 & restart…")
+    expect(page.locator("#btn-fw-install")).to_be_visible()
+    assert firmware_posts == ["check"], firmware_posts
     page.locator("#toast").evaluate("e => e.style.display='none'")
     page.evaluate("document.activeElement.blur(); window.scrollTo(0,0)")
     page.screenshot(path=str(output / f"system-{name}.png"), full_page=True)
+    page.once("dialog", lambda dialog: dialog.accept())
+    page.locator("#btn-fw-install").click()
+    expect(page.locator("#toast")).to_have_text("The bridge restarted with firmware 0.4.0.", timeout=10000)
+    assert firmware_posts == ["check", "install"], firmware_posts
+    expect(page.locator("#fw-installed")).to_have_text("0.4.0 · release · slot app1")
+    expect(page.locator("#fw-note")).to_contain_text("New firmware on probation")
+    expect(page.locator("#fw-progress")).to_be_hidden()
     page.locator("#advanced summary").click()
     page.once("dialog", lambda dialog: dialog.accept())
     command("#btn-sim", "simulate")
@@ -618,7 +691,8 @@ def check_debug(browser, output, name, width, height):
                                            "X-Debug-Logging": "on" if logging_enabled else "off",
                                            "Content-Disposition": 'attachment; filename="debug.log"'})
         else:
-            fixtures = {"/api/status": STATUS, "/api/scan/results": SCAN, "/api/config": CONFIG}
+            fixtures = {"/api/status": STATUS, "/api/scan/results": SCAN, "/api/config": CONFIG,
+                        "/api/firmware": FIRMWARE}
             assert path in fixtures, f"Unexpected debug request: {path}"
             request_route.fulfill(json=fixtures[path])
 

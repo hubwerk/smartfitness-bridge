@@ -51,6 +51,7 @@ void setup() {
     debugweb::begin();
 #endif
     DBG_SERIAL.printf("SmartFitness Bridge %s (%s variant) starting...\n", SMARTFITNESS_VERSION, variant::name());
+    variant::earlyBegin();
 
     // Load the persisted configuration before outputs are enabled (controller.begin applies it).
     switch (configStore.begin()) {
