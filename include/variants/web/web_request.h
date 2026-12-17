@@ -57,29 +57,49 @@ inline const char* statusLine(int status) {
         case 400: return "400 Bad Request";
         case 403: return "403 Forbidden";
         case 404: return "404 Not Found";
+        case 409: return "409 Conflict";
         case 413: return "413 Payload Too Large";
         case 415: return "415 Unsupported Media Type";
+        case 422: return "422 Unprocessable Entity";
         case 503: return "503 Service Unavailable";
         default: return "500 Internal Server Error";
     }
 }
 
-inline int postRequestStatus(std::string_view contentType, bool hasOrigin, std::string_view origin,
-                             std::string_view staIp, std::string_view apIp, bool transferEncoding = false,
-                             bool https = true) {
+// Media type of a Content-Type header value, lower case, without parameters.
+inline std::string mediaType(std::string_view contentType) {
     contentType = contentType.substr(0, contentType.find(';'));
     while (!contentType.empty() && (contentType.front() == ' ' || contentType.front() == '\t'))
         contentType.remove_prefix(1);
     while (!contentType.empty() && (contentType.back() == ' ' || contentType.back() == '\t'))
         contentType.remove_suffix(1);
-    std::string mediaType(contentType);
-    for (char& c : mediaType) {
+    std::string type(contentType);
+    for (char& c : type) {
         if (c >= 'A' && c <= 'Z') c = static_cast<char>(c + ('a' - 'A'));
     }
-    if (mediaType != "application/json") return 415;
+    return type;
+}
+
+inline int postRequestStatus(std::string_view contentType, bool hasOrigin, std::string_view origin,
+                             std::string_view staIp, std::string_view apIp, bool transferEncoding = false,
+                             bool https = true) {
+    if (mediaType(contentType) != "application/json") return 415;
     if (hasOrigin && !trustedOrigin(origin, staIp, apIp, https)) return 403;
     // Bodies are read by Content-Length; chunked requests are not supported.
     if (transferEncoding) return 400;
+    return 200;
+}
+
+// Firmware image upload (POST /api/firmware/upload): a raw application/octet-stream
+// body that must fit into the inactive OTA slot. Cross-origin form posts cannot
+// send that media type without a CORS preflight, which the bridge never grants.
+inline int uploadRequestStatus(std::string_view contentType, bool hasOrigin, std::string_view origin,
+                               std::string_view staIp, std::string_view apIp, bool transferEncoding,
+                               std::size_t contentLength, std::size_t maxLength, bool https = true) {
+    if (mediaType(contentType) != "application/octet-stream") return 415;
+    if (hasOrigin && !trustedOrigin(origin, staIp, apIp, https)) return 403;
+    if (transferEncoding || contentLength == 0) return 400;
+    if (contentLength > maxLength) return 413;
     return 200;
 }
 

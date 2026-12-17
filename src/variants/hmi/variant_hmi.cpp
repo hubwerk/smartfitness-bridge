@@ -48,6 +48,8 @@ namespace variant {
 
 const char* name() { return "hmi"; }
 
+void earlyBegin() {}
+
 smartfitness::ant::AntTransport* antTransport() {
 #if defined(SF_ANT_UART_TX) && defined(SF_ANT_UART_RX)
     // main starts ANT before hal.begin(); power the external module first.

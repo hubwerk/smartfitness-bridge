@@ -5,6 +5,7 @@
 #include <Arduino.h>
 #include <ESPmDNS.h>
 #include <WiFi.h>
+#include <ArduinoJson.h>
 #include <esp_heap_caps.h>
 #include <esp_http_server.h>
 #include <esp_https_server.h>
@@ -30,7 +31,6 @@
 #include "web_request.h"
 #include "debug_serial.h"
 #ifdef DEBUG_WEB
-#include <ArduinoJson.h>
 #include <mbedtls/base64.h>
 #endif
 
@@ -76,9 +76,13 @@ void logMemory(const char* when) {
 }
 constexpr std::size_t kMaxSocketFrame = 128;  // clients only listen; anything larger closes the socket
 constexpr int kBodyRecvRetries = 3;
+// Firmware uploads: receive timeouts (5 s each) tolerated in a row while the browser sends the image.
+constexpr int kUploadRecvRetries = 6;
+constexpr std::size_t kUploadChunk = 4096;
 
 const char* const kPostEndpoints[] = {"scan",     "pair",    "unpair", "connect",       "disconnect", "simulate",
-                                      "control",  "config",  "factory-reset", "restart",    "wifi-scan"};
+                                      "control",  "config",  "factory-reset", "restart",    "wifi-scan",
+                                      "firmware/check", "firmware/install"};
 
 // Scheme of the web interface; written in WebPortal::begin() before any server task starts.
 bool secureWeb = true;
@@ -119,6 +123,14 @@ esp_err_t redirectTo(httpd_req_t* request, const std::string& location) {
     httpd_resp_set_hdr(request, "Location", location.c_str());
     httpd_resp_set_hdr(request, "Cache-Control", "no-store");
     return httpd_resp_send(request, nullptr, 0);
+}
+
+std::string errorJson(const std::string& message) {
+    JsonDocument document;
+    document["error"] = message;
+    std::string body;
+    serializeJson(document, body);
+    return body;
 }
 
 // Answers and, if the request body was not read, closes the connection
@@ -328,6 +340,7 @@ struct WebPortal::Impl {
         if (path == "/api/wifi-scan/results")
             return sendJson(request, 200, api.snapshot(ApiExchange::Snapshot::WifiScan));
         if (path == "/api/config") return sendJson(request, 200, api.snapshot(ApiExchange::Snapshot::Config));
+        if (path == "/api/firmware") return sendJson(request, 200, of(request).portal.firmware_.statusJson());
         if (path == "/api/result") {
             char query[64] = {};
             char id[16] = {};
@@ -343,6 +356,7 @@ struct WebPortal::Impl {
     static esp_err_t apiPost(httpd_req_t* request) {
         WebPortal& portal = of(request).portal;
         const std::string name = pathOf(request).substr(std::strlen("/api/"));
+        if (name == "firmware/upload") return firmwareUpload(request, portal.firmware_);
         bool known = false;
         for (const char* endpoint : kPostEndpoints) known = known || name == endpoint;
         if (!known) return reject(request, 404, "{\"error\":\"not found\"}");
@@ -368,8 +382,61 @@ struct WebPortal::Impl {
             portal.wifiScanRequested_ = true;
             return sendJson(request, 202, "{\"scanning\":true}");
         }
+        if (name == "firmware/check" || name == "firmware/install") {  // run by FirmwareOta on its own task
+            std::string error;
+            const int status = name == "firmware/check" ? portal.firmware_.startCheck(error)
+                                                         : portal.firmware_.startOnlineInstall(error);
+            return sendJson(request, status, status == 202 ? portal.firmware_.statusJson() : errorJson(error));
+        }
         const ApiResponse response = portal.api_.submit(name, body);
         return sendJson(request, response.status, response.body);
+    }
+
+    // Raw firmware image (application/octet-stream) streamed into the inactive OTA slot.
+    static esp_err_t firmwareUpload(httpd_req_t* request, FirmwareOta& firmware) {
+        std::string contentType;
+        std::string origin;
+        header(request, "Content-Type", contentType);
+        const bool hasOrigin = header(request, "Origin", origin);
+        const std::size_t total = request->content_len;
+        const int policy = web::uploadRequestStatus(contentType, hasOrigin, origin, staIp(), apIp(),
+                                                    hasHeader(request, "Transfer-Encoding"), total,
+                                                    firmware.maxImageSize(), secureWeb);
+        if (policy != 200) {
+            return reject(request, policy,
+                policy == 415 ? "{\"error\":\"Content-Type must be application/octet-stream\"}" :
+                policy == 403 ? "{\"error\":\"foreign origin\"}" :
+                policy == 413 ? "{\"error\":\"image larger than the update slot\"}" :
+                "{\"error\":\"firmware image (Content-Length) required\"}");
+        }
+        std::string error;
+        int status = firmware.beginUpload(total, error);
+        if (status != 200) return reject(request, status, errorJson(error).c_str());
+        std::unique_ptr<std::uint8_t[]> buffer(new (std::nothrow) std::uint8_t[kUploadChunk]);
+        if (!buffer) {
+            firmware.abortUpload("not enough memory for the upload");
+            return reject(request, 500, "{\"error\":\"not enough memory for the upload\"}");
+        }
+        std::size_t received = 0;
+        int retries = 0;
+        while (received < total) {
+            const int got = httpd_req_recv(request, reinterpret_cast<char*>(buffer.get()),
+                                           std::min(kUploadChunk, total - received));
+            if (got == HTTPD_SOCK_ERR_TIMEOUT && ++retries <= kUploadRecvRetries) continue;
+            if (got <= 0) {
+                firmware.abortUpload("upload interrupted");
+                return ESP_FAIL;  // the connection is unusable; nobody waits for an answer
+            }
+            retries = 0;
+            if (!firmware.writeUpload(buffer.get(), static_cast<std::size_t>(got), error)) {
+                firmware.abortUpload(error);
+                sendJson(request, 500, errorJson(error));
+                return ESP_FAIL;  // the rest of the body is not read
+            }
+            received += static_cast<std::size_t>(got);
+        }
+        status = firmware.finishUpload(error);
+        return sendJson(request, status, status == 200 ? firmware.statusJson() : errorJson(error));
     }
 
     // Server-to-client telemetry on wss://<host>/ws (ws:// with HTTPS off). Clients only listen; requests go through the REST API.
@@ -497,6 +564,7 @@ struct WebPortal::Impl {
         config.ctrl_port = kHttpCtrlPort;
         config.max_open_sockets = kMaxPlainSockets;
         config.max_uri_handlers = 12;
+        config.stack_size = 8192;  // firmware uploads validate the image on this task
         config.lru_purge_enable = true;
         config.uri_match_fn = httpd_uri_match_wildcard;
         if (httpd_start(&server, &config) != ESP_OK) {
@@ -542,7 +610,7 @@ void WebPortal::begin(const std::string& ssid, const std::string& password, cons
     applyMode(policy_.begin(!ssid_.empty(), millis()));
     api_.publish(ApiExchange::Snapshot::WifiScan, web::wifiScanJson(wifiScan_));
 
-    if (https_) useTlsPsram();
+    useTlsPsram();  // HTTPS server sessions and the firmware update's HTTPS client
     if (https_ && !impl_->startHttps()) {
         // Keep the web interface reachable (e.g. to switch HTTPS off) rather than losing it.
         DBG_SERIAL.println("[Web] HTTPS server start failed; falling back to plain HTTP");
@@ -555,6 +623,7 @@ void WebPortal::begin(const std::string& ssid, const std::string& password, cons
         DBG_SERIAL.println("[Web] HTTP server start failed; web UI unavailable");
     }
 
+    firmware_.begin();
     impl_->mdnsRunning = MDNS.begin(kHostname);
     if (impl_->mdnsRunning) {
         if (https_) MDNS.addService("https", "tcp", kHttpsPort);
@@ -736,6 +805,13 @@ void WebPortal::loop() {
         DBG_SERIAL.printf("[WiFi] station connected: %s\n", WiFi.localIP().toString().c_str());
     if (stationDisconnected_.exchange(false))
         DBG_SERIAL.printf("[WiFi] station disconnected (reason=%d)\n", stationDisconnectReason_.exchange(-1));
+    firmware_.loop(now, impl_->server != nullptr);
+    if (ui_.restartRequested()) firmware_.confirm();  // the user reached the UI: the image works
+    if (firmware_.takeRestartRequest()) {
+        Command restart;
+        restart.type = CommandType::Restart;
+        ui_.execute(restart);
+    }
     for (const std::string& message : api_.process(ui_)) {
         impl_->broadcast(message);  // Results remain available through GET /api/result if congested.
         lastStatusMs_ = now - kStatusIntervalMs;  // push the effect right away

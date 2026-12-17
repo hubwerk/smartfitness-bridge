@@ -7,6 +7,7 @@
 #include "ant_usb_transport.h"
 #include "bridge_controller.h"
 #include "config_store.h"
+#include "firmware_ota.h"
 #include "platform/ant_uart_serial.h"
 #include "variant.h"
 #include "web_api.h"
@@ -32,6 +33,8 @@ smartfitness::ant::AntTransport* antTransport() {
     return &antUsb;
 #endif
 }
+
+void earlyBegin() { FirmwareOta::earlyBegin(); }
 
 void begin(BridgeController& controller, const BridgeConfig& config) {
     static WebPortal portal(controller, webApi);

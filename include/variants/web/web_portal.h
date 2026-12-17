@@ -19,6 +19,8 @@
 //    connected or the access point has clients) and publishes the merged
 //    networks. Each async scan covers one channel with a short dwell, so the
 //    access point stays reachable between them.
+//  * Firmware (GET /api/firmware, POST /api/firmware/check|install|upload):
+//    A/B over-the-air updates through FirmwareOta (firmware_ota.h).
 
 #ifdef ARDUINO
 
@@ -28,6 +30,7 @@
 
 #include "web_api.h"
 #include "bridge_controller.h"
+#include "firmware_ota.h"
 #include "web_json.h"
 #include "wifi_policy.h"
 
@@ -62,6 +65,7 @@ private:
 
     BridgeController& ui_;
     ApiExchange& api_;
+    FirmwareOta firmware_;
     Impl* impl_ = nullptr;
     WifiPolicy policy_;
     WifiMode applied_ = WifiMode::Ap;

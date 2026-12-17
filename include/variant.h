@@ -28,6 +28,9 @@ const char* name();
 // ANT radio for the ANT+ FE-C output; nullptr when the variant has none.
 // Called from setup() before the core starts.
 smartfitness::ant::AntTransport* antTransport();
+// Called first in setup() (after Serial), before the core starts; the web
+// variant handles the firmware slot boot button combination here.
+void earlyBegin();
 // Called once from setup() after the core is running and the configuration
 // has been applied (controller.begin()).
 void begin(BridgeController& controller, const BridgeConfig& config);
