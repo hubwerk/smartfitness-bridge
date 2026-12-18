@@ -72,7 +72,14 @@ and numeric punctuation only. Fonts use 4-bit antialiasing, uncompressed LVGL
 bitmaps. Training uses LVGL's built-in Montserrat at 12/14/16/20/28/40 px.
 Numbers shrink to fit reserved lanes rather than collide with adjacent values.
 Very large measurements use scientific notation; missing/non-finite readings show `--`.
-The web uses system fonts instead of embedding Antonio; no font request is made.
+The web UI embeds **Inter** (variable weight 100–900, Latin subset U+0000–00FF plus
+common punctuation, 48 KB WOFF2) by Rasmus Andersson, licensed under the **SIL Open
+Font License 1.1** ([`Inter-OFL.txt`](../../assets/fonts/Inter-OFL.txt)). Source:
+[`@fontsource-variable/inter`](https://fontsource.org/fonts/inter) 5.3.2
+(`inter-latin-wght-normal.woff2`). `scripts/embed_web_assets.py` inlines
+`assets/fonts/Inter-Latin-Variable.woff2` as a data URI, so no font request is made
+and pages and screenshots look the same on every client and renderer. Characters
+outside the subset fall back to the system font.
 
 Menus are uppercase; training labels retain mixed case. Editable names and
 underlying identifiers retain their values. Light text sits on dark surfaces.

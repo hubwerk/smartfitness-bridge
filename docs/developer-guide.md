@@ -742,7 +742,7 @@ except pairing/unpairing, which persist their own changes immediately.
 ## Web interface
 ### Using the UI
 The single-page app (`src/variants/web/assets/index.html`, web variant only, plain
-HTML/JS/CSS, gzipped into flash by `scripts/embed_web_assets.py`, no external
+HTML/JS/CSS with the embedded Inter font, gzipped into flash by `scripts/embed_web_assets.py`, no external
 resources) has three tabs:
 
 - **Training:** all six effective machine profiles have a primary arc, two secondary values, four metric cards and a five-minute browser-local history. Values appear once. Missing or stale readings show `–`. Compact power/resistance/incline/speed controls follow `controls` and `canControl`; the asynchronous result is separate from the confirmed target. Speed changes require confirmation. Pause/Stop are omitted because the web API has no such commands.
@@ -1521,6 +1521,9 @@ The implementation is also cross-checked against
 service `0xFFF0`. That discovery signal is generic, so this adapter remains
 manual-only and priority 0.
 Redistribution must comply with the GPL, including corresponding source obligations.
+The web UI embeds the Inter font and the HMI uses Antonio, both under the SIL Open Font
+License 1.1 (`assets/fonts/Inter-OFL.txt`, `assets/fonts/OFL.txt`; see
+[typography](hmi/README.md#typography-and-licence)).
 [HD-005](hardware-decisions.md#hd-005-gpl-30-licensing-for-qdomyos-zwift-ports)
 records this decision. Dependency licenses remain their own; the vendored
 ArduinoJson license is in `tests/host/third_party/ArduinoJson/LICENSE.txt`.
