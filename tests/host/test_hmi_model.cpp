@@ -271,8 +271,10 @@ void testStatusTexts() {
     assert(nextOutputProtocol(OutputProtocol::Off, false) == OutputProtocol::BleFtms);
     assert(nextOutputProtocol(OutputProtocol::BleFtms, false) == OutputProtocol::Off);
     assert(nextOutputProtocol(OutputProtocol::BleFtms, true) == OutputProtocol::AntFec);
-    assert(nextOutputProtocol(OutputProtocol::AntFec, true) == OutputProtocol::Off);
+    assert(nextOutputProtocol(OutputProtocol::AntFec, true) == OutputProtocol::Both);
     assert(nextOutputProtocol(OutputProtocol::AntFec, false) == OutputProtocol::Off);
+    assert(nextOutputProtocol(OutputProtocol::Both, true) == OutputProtocol::Off);
+    assert(nextOutputProtocol(OutputProtocol::Both, false) == OutputProtocol::Off);
 
     assert(targetLabel(status) == "No target");
     status.hasTarget = true;

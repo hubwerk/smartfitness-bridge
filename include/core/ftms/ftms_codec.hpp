@@ -361,6 +361,8 @@ Bytes encodeSetTargetPower(float watts);
 // Resistance level in device units with 0.1 resolution, sent as SINT16 like
 // most trainers (and qdomyos-zwift) expect.
 Bytes encodeSetTargetResistance(float level);
+// Single-byte resistance level (0..255, unitless) used by Domyos FTMS bikes.
+Bytes encodeSetTargetResistanceUint8(int level);
 Bytes encodeSetTargetInclination(float percent);
 Bytes encodeSetTargetSpeed(float kmh);
 // Grade in %, wind speed in m/s, rolling resistance coefficient and wind

@@ -500,7 +500,16 @@ void AntOutput::dropPendingRequest() {
 }
 
 void AntOutput::sendNextPage(std::uint8_t channel) {
-    encoder_.update(trainerState(), profile(), now());
+    TrainerState antState = trainerState();
+    if (profile() == MachineProfile::IndoorBike) {
+        // Let ANT+ head units (e.g. Garmin Fenix) compute calories from power + HR + user profile
+        // rather than broadcasting Page 18 metabolic estimates from the trainer.
+        antState.setSample(Metric::TotalEnergy, 0.0F, false);
+        antState.setSample(Metric::EnergyPerHour, 0.0F, false);
+        antState.setSample(Metric::EnergyPerMinute, 0.0F, false);
+        antState.setSample(Metric::MetabolicEquivalent, 0.0F, false);
+    }
+    encoder_.update(antState, profile(), now());
     sensorEncoder_.update(trainerState(), now());
     Page page{};
     bool requested = false;

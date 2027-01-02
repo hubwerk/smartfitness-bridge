@@ -1,6 +1,7 @@
 #include "ble_input_adapter.h"
 
 #include <algorithm>
+#include <cstring>
 #include <utility>
 
 #ifdef ARDUINO
@@ -310,6 +311,23 @@ void BleInputAdapter::scheduleReconnect(const std::string& reason, const char* s
     maybeEmit(true);
 }
 
+void BleInputAdapter::releaseForIdleSleep(std::uint32_t now) {
+#ifdef ARDUINO
+    DBG_SERIAL.printf("[BLE] bike idle for %u s; disconnecting to allow console standby (cooldown %u s)\n",
+                      static_cast<unsigned>(timing_.idleReleaseMs / 1000U),
+                      static_cast<unsigned>(timing_.idleSleepCooldownMs / 1000U));
+#endif
+    closeLink();
+    lastError_.clear();
+    reconnecting_ = true;
+    backoffMs_ = 0;
+    attempts_ = 0;
+    nextAttemptMs_ = now + timing_.idleSleepCooldownMs;
+    state_ = LinkState::Backoff;
+    stateSinceMs_ = now;
+    maybeEmit(true);
+}
+
 std::uint32_t BleInputAdapter::nextAttemptInMs() const {
     if (state_ != LinkState::Backoff) return 0;
     const std::uint32_t now = clock_();
@@ -390,6 +408,18 @@ void BleInputAdapter::loop() {
                 const std::uint32_t timeout = boundedGrace > timing_.noDataReconnectMs
                     ? boundedGrace : timing_.noDataReconnectMs;
                 if (now - stateSinceMs_ > timeout) scheduleReconnect("no data from device");
+            } else if (timing_.idleReleaseMs > 0 && autoConnect_ && paired_.valid &&
+                       protocol_->profile() == MachineProfile::IndoorBike &&
+                       std::strcmp(protocol_->id(), "ftms") == 0) {
+                const auto& s = protocol_->sample();
+                const bool moving = (s.speed.valid && s.speed.value > 0.0F) ||
+                                    (s.cadence.valid && s.cadence.value > 0.0F) ||
+                                    (s.power.valid && s.power.value > 0.0F);
+                if (moving) {
+                    lastActivityMs_ = now;
+                } else if (now - lastActivityMs_ >= timing_.idleReleaseMs) {
+                    releaseForIdleSleep(now);
+                }
             }
             break;
         case LinkState::Backoff:
@@ -509,6 +539,7 @@ void BleInputAdapter::handleEvent(const ble::CentralEvent& event) {
                 }
                 state_ = LinkState::Ready;
                 stateSinceMs_ = now;
+                lastActivityMs_ = now;
 #if defined(ARDUINO) && defined(DEBUG_WEB)
                 debugConnectMs_ = debugStatsMs_ = now;
 #endif

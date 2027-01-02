@@ -692,6 +692,42 @@ void testSelectableChannels() {
     assert(radio.written.size() == writes && !ant.channelOpen());
 }
 
+void testBikeSuppressesMetabolicPage18() {
+    std::uint32_t now = 0;
+    CapableRadio radio;
+    AntOutput ant;
+    ant.setClock([&now] { return now; });
+    ant.setTransport(&radio);
+    ant.setDeviceNumber(0x1234);
+    ant.begin();
+    ant.setEnabled(true);
+    for (int index = 0; index < 5; ++index) ant.loop();
+    assert(ant.channelOpen(AntOutput::kFec));
+
+    TrainerState state = connectedState(MachineProfile::IndoorBike);
+    state.setSample(Metric::Power, 210.0F);
+    state.setSample(Metric::Cadence, 85.0F);
+    state.setSample(Metric::TotalEnergy, 300.0F);
+    state.setSample(Metric::EnergyPerHour, 600.0F);
+    state.setSample(Metric::EnergyPerMinute, 10.0F);
+    state.setSample(Metric::MetabolicEquivalent, 7.5F);
+    ant.publishTrainerState(state);
+
+    for (int index = 0; index < 16; ++index) {
+        radio.injectEventTx();
+        ant.loop();
+    }
+    bool seen16 = false;
+    bool seen25 = false;
+    bool seen18 = false;
+    for (const auto& page : radio.pages()) {
+        if (page[0] == fec::page::kGeneralFe) seen16 = true;
+        if (page[0] == fec::page::kTrainer) seen25 = true;
+        if (page[0] == fec::page::kMetabolic) seen18 = true;
+    }
+    assert(seen16 && seen25 && !seen18);
+}
+
 }  // namespace
 
 void runAntTests() {
@@ -706,4 +742,5 @@ void runAntTests() {
     testAntOutputTimeoutsAndErrors();
     testSensorEncoders();
     testSelectableChannels();
+    testBikeSuppressesMetabolicPage18();
 }

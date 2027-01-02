@@ -2029,6 +2029,49 @@ void testScanLabelHelpers() {
     assert(scanDeviceLabel("", {}, {}, testAddr) == "aa:bb:cc:dd:ee:ff");
 }
 
+void testFtmsBikeIdleSleepRelease() {
+    Harness h;
+    h.pair("aa:00:00:00:00:99", "ftms", "Domyos-Bike-XXXX");
+    assert(h.adapter.scanAndConnect());
+    const Bytes feature{0x02, 0x44, 0x00, 0x00, 0x0E, 0x20, 0x00, 0x00};
+    h.central.pushEvent(ble::CentralEventType::ReadResult, 0, 0, feature);
+    h.central.pushEvent(ble::CentralEventType::Connected, 0x11);
+    h.advance(10);
+    assert(h.adapter.linkState() == BleInputAdapter::LinkState::Ready);
+
+    // Moving indoor bike (speed=25.0 km/h, cadence=80 rpm, power=150 W) stays connected past 180 s.
+    const Bytes movingBike{0x44, 0x00, 0xC4, 0x09, 0xA0, 0x00, 0x96, 0x00};
+    for (int i = 0; i < 20; ++i) {
+        h.central.pushEvent(ble::CentralEventType::Notification, 0, 0, movingBike);
+        h.advance(10000);
+        assert(h.adapter.linkState() == BleInputAdapter::LinkState::Ready);
+    }
+
+    // Zero motion for 179 s keeps the link open (water break margin).
+    const Bytes idleBike{0x44, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+    for (int s = 1; s <= 179; ++s) {
+        h.central.pushEvent(ble::CentralEventType::Notification, 0, 0, idleBike);
+        h.advance(1000);
+        assert(h.adapter.linkState() == BleInputAdapter::LinkState::Ready);
+    }
+
+    // At 180 s idle, release the BLE link with a 150 s cooldown so the console can sleep.
+    h.central.pushEvent(ble::CentralEventType::Notification, 0, 0, idleBike);
+    h.advance(1000);
+    assert(h.adapter.linkState() == BleInputAdapter::LinkState::Backoff);
+    assert(h.adapter.autoConnect());
+    assert(h.adapter.lastError().empty());
+    assert(h.adapter.nextAttemptInMs() >= 149000U && h.adapter.nextAttemptInMs() <= 150000U);
+
+    // Still waiting before cooldown expires.
+    h.advance(149000);
+    assert(h.adapter.linkState() == BleInputAdapter::LinkState::Backoff);
+
+    // Automatically resumes probing once cooldown finishes (no manual reconnect needed).
+    h.advance(2000);
+    assert(h.adapter.linkState() == BleInputAdapter::LinkState::Probing);
+}
+
 }  // namespace
 
 void runBleInputTests() {
@@ -2062,6 +2105,7 @@ void runBleInputTests() {
     testScanListKeepsRelevantDevices();
     testScanLabelHelpers();
     testFtmsLifecycle();
+    testFtmsBikeIdleSleepRelease();
     testProtocolFailureAndControlDenied();
     testSessionReplacementAndCancellation();
     testLifecycleQueueOverflow();

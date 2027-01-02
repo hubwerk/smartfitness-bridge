@@ -145,13 +145,60 @@ bool validTlsIdentity(const TlsIdentity& identity) {
                                identity.certificatePem.size() + 1) == 0 &&
         mbedtls_pk_parse_key(&key, reinterpret_cast<const unsigned char*>(identity.privateKeyPem.c_str()),
                              identity.privateKeyPem.size() + 1, nullptr, 0) == 0 &&
-        mbedtls_pk_check_pair(&certificate.pk, &key) == 0 && certificate.valid_to.year == 9999;
+        mbedtls_pk_check_pair(&certificate.pk, &key) == 0;
     mbedtls_pk_free(&key);
     mbedtls_x509_crt_free(&certificate);
     return valid;
 }
 
 #ifdef ARDUINO
+bool storeTlsIdentity(const std::string& certPem, const std::string& keyPem,
+                      const std::string& caPem, std::string& error) {
+    TlsIdentity identity{certPem, keyPem};
+    if (!validTlsIdentity(identity)) {
+        error = "invalid certificate or key pair";
+        return false;
+    }
+    if (!caPem.empty()) {
+        mbedtls_x509_crt ca;
+        mbedtls_x509_crt_init(&ca);
+        const int rc = mbedtls_x509_crt_parse(
+            &ca, reinterpret_cast<const unsigned char*>(caPem.c_str()), caPem.size() + 1);
+        mbedtls_x509_crt_free(&ca);
+        if (rc != 0) {
+            error = "invalid CA certificate";
+            return false;
+        }
+    }
+    Preferences prefs;
+    if (!prefs.begin("sftls", false)) {
+        error = "failed to open NVS namespace";
+        return false;
+    }
+    const bool okCert = prefs.putString("cert", certPem.c_str()) > 0;
+    const bool okKey = prefs.putString("key", keyPem.c_str()) > 0;
+    bool okCa = true;
+    if (!caPem.empty()) okCa = prefs.putString("ca", caPem.c_str()) > 0;
+    else prefs.remove("ca");
+    prefs.end();
+    if (!okCert || !okKey || !okCa) {
+        error = "failed to write TLS identity to NVS";
+        return false;
+    }
+    DBG_SERIAL.println("[Web] custom TLS identity stored in NVS (sftls)");
+    return true;
+}
+
+bool loadTlsCaCert(std::string& caPem) {
+    caPem.clear();
+    Preferences prefs;
+    if (!nvsNamespaceExists("sftls") || !prefs.begin("sftls", true)) return false;
+    caPem = prefs.getString("ca", "").c_str();
+    if (caPem.empty()) caPem = prefs.getString("cert", "").c_str();
+    prefs.end();
+    return !caPem.empty();
+}
+
 bool loadOrCreateTlsIdentity(const std::string& dnsName, const std::array<std::uint8_t, 4>& ipAddress,
                              TlsIdentity& identity) {
     Preferences prefs;
@@ -162,7 +209,7 @@ bool loadOrCreateTlsIdentity(const std::string& dnsName, const std::array<std::u
         if (validTlsIdentity(identity)) return true;
     }
 
-    DBG_SERIAL.println("[Web] generating self-signed TLS certificate (valid until 9999-12-31)");
+    DBG_SERIAL.println("[Web] generating self-signed TLS certificate (valid 2025-01-01 to 2027-03-01)");
     std::string error;
     if (!generateTlsIdentity(dnsName, ipAddress, identity, error) || !validTlsIdentity(identity)) {
         DBG_SERIAL.printf("[Web] TLS certificate generation failed: %s\n", error.empty() ? "invalid result" : error.c_str());

@@ -1,0 +1,185 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 680" width="1120" height="680" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1220"/>
+      <stop offset="100%" stop-color="#111a2e"/>
+    </linearGradient>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#1e293b" stroke-width="0.6"/>
+    </pattern>
+  </defs>
+
+  <rect width="1120" height="680" rx="16" fill="url(#bg2)"/>
+  <rect x="1" y="1" width="1118" height="678" rx="15" fill="none" stroke="#1e2d4a" stroke-width="2"/>
+
+  <!-- Header -->
+  <text x="40" y="46" fill="#f8fafc" font-size="22" font-weight="700">Dimensioned Layout — Domyos TB900 Bridge Enclosures</text>
+  <text x="40" y="69" fill="#94a3b8" font-size="12.5">Comparison between off-the-shelf waterproof box (Miratic IP65 / Gainta G407) and parametric 3D enclosure (hardware/enclosure/)</text>
+
+  <!-- ============ LEFT PANEL: OFF-THE-SHELF BOX ============ -->
+  <rect x="36" y="92" width="510" height="546" rx="14" fill="#0f172a" stroke="#334155" stroke-width="1.6"/>
+  <text x="58" y="122" fill="#34d399" font-size="11.5" font-weight="700" letter-spacing="1">OPTION 1 · OFF-THE-SHELF BOX (NO 3D PRINTER)</text>
+  <text x="58" y="144" fill="#f8fafc" font-size="16" font-weight="700">Miratic IP65 (120×80×50 mm) · alt. Gainta G407</text>
+  <text x="58" y="162" fill="#94a3b8" font-size="11.5">Top view (scale ~3.4 px/mm) · line bottom with anti-vibration EVA foam</text>
+
+  <!-- Plan view box (120x80 => 408x272 px) -->
+  <g transform="translate(87, 188)">
+    <rect x="0" y="0" width="408" height="272" rx="18" fill="url(#grid)" stroke="#64748b" stroke-width="2.5"/>
+    <!-- Inner cavity -->
+    <rect x="14" y="14" width="380" height="244" rx="10" fill="#0c1526" fill-opacity="0.7" stroke="#475569" stroke-width="1.2" stroke-dasharray="4 3"/>
+
+    <!-- Mounting bosses (4 corners) -->
+    <circle cx="24" cy="24" r="10" fill="#1e293b" stroke="#64748b" stroke-width="1.4"/>
+    <circle cx="384" cy="24" r="10" fill="#1e293b" stroke="#64748b" stroke-width="1.4"/>
+    <circle cx="24" cy="248" r="10" fill="#1e293b" stroke="#64748b" stroke-width="1.4"/>
+    <circle cx="384" cy="248" r="10" fill="#1e293b" stroke="#64748b" stroke-width="1.4"/>
+
+    <!-- EVA pad indicator -->
+    <rect x="52" y="34" width="218" height="122" rx="6" fill="#1e293b" stroke="#334155" stroke-dasharray="3 3"/>
+    <text x="161" y="50" fill="#64748b" font-size="9.5" font-weight="600" text-anchor="middle">2–3 mm EVA FOAM ON BOTTOM</text>
+
+    <!-- Freenove FNK0099 PCB (57.2x28.2 => 194x96 px) -->
+    <rect x="64" y="58" width="194" height="96" rx="4" fill="#7f1d1d" stroke="#ef4444" stroke-width="1.6"/>
+    <rect x="206" y="76" width="44" height="60" rx="2" fill="#94a3b8" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="135" y="101" fill="#fef2f2" font-size="11.5" font-weight="700" text-anchor="middle">FNK0099</text>
+    <text x="135" y="116" fill="#fecaca" font-size="9.5" text-anchor="middle">57.2 × 28.2 × 15 mm</text>
+    <text x="228" y="109" fill="#0f172a" font-size="8" font-weight="700" text-anchor="middle">ESP32</text>
+
+    <!-- Dual USB-C on -X edge of PCB -->
+    <rect x="54" y="74" width="14" height="22" rx="2" fill="#cbd5e1" stroke="#334155"/>
+    <rect x="54" y="114" width="14" height="22" rx="2" fill="#cbd5e1" stroke="#334155"/>
+    <text x="72" y="88" fill="#fde68a" font-size="8" font-weight="700">UART</text>
+    <text x="72" y="128" fill="#93c5fd" font-size="8" font-weight="700">USB</text>
+
+    <!-- UART cable exiting left slot -->
+    <path d="M 54 85 L -26 85" stroke="#fbbf24" stroke-width="7" stroke-linecap="round"/>
+    <rect x="-4" y="66" width="18" height="38" rx="4" fill="#0b1220" stroke="#fbbf24" stroke-width="1.6"/>
+    <text x="-10" y="59" fill="#fcd34d" font-size="9.5" font-weight="700" text-anchor="end">UART Slot</text>
+    <text x="-10" y="71" fill="#94a3b8" font-size="9" text-anchor="end">13 × 9 mm</text>
+
+    <!-- LogiLink CU0100 90deg cable curving inside -->
+    <path d="M 54 125 L 36 125 Q 24 125 24 145 L 24 196 Q 24 216 48 216 L 236 216" stroke="#3b82f6" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <text x="130" y="236" fill="#93c5fd" font-size="9.5" font-weight="600" text-anchor="middle">LogiLink CU0100 · 90° cable (0.2 m folded)</text>
+
+    <!-- USB-A Female + Coospo RC401 protruding right -->
+    <rect x="236" y="188" width="106" height="54" rx="4" fill="#1e293b" stroke="#60a5fa" stroke-width="1.4"/>
+    <text x="289" y="219" fill="#cbd5e1" font-size="9" font-weight="700" text-anchor="middle">USB-A Female</text>
+    <!-- Coospo RC401 sticking out -->
+    <rect x="342" y="191" width="84" height="48" rx="5" fill="#065f46" stroke="#34d399" stroke-width="2"/>
+    <text x="384" y="212" fill="#ecfdf5" font-size="9.5" font-weight="700" text-anchor="middle">Coospo</text>
+    <text x="384" y="224" fill="#a7f3d0" font-size="8.5" text-anchor="middle">RC401</text>
+    <!-- Slot cutout -->
+    <rect x="394" y="186" width="18" height="58" rx="3" fill="none" stroke="#34d399" stroke-width="1.8" stroke-dasharray="3 2"/>
+    <text x="415" y="177" fill="#6ee7b7" font-size="9" font-weight="700">RF Slot</text>
+    <text x="415" y="188" fill="#94a3b8" font-size="8.5">18 × 13 mm</text>
+
+    <!-- Vent holes on top wall -->
+    <circle cx="120" cy="7" r="4" fill="#0b1220" stroke="#94a3b8"/>
+    <circle cx="152" cy="7" r="4" fill="#0b1220" stroke="#94a3b8"/>
+    <circle cx="184" cy="7" r="4" fill="#0b1220" stroke="#94a3b8"/>
+    <circle cx="216" cy="7" r="4" fill="#0b1220" stroke="#94a3b8"/>
+    <text x="168" y="-7" fill="#94a3b8" font-size="9.5" text-anchor="middle">4× Ø 4 mm vent holes (side wall)</text>
+
+    <!-- Outer dimensions -->
+    <line x1="0" y1="288" x2="408" y2="288" stroke="#64748b" stroke-width="1.2"/>
+    <line x1="0" y1="283" x2="0" y2="293" stroke="#64748b" stroke-width="1.2"/>
+    <line x1="408" y1="283" x2="408" y2="293" stroke="#64748b" stroke-width="1.2"/>
+    <text x="204" y="304" fill="#cbd5e1" font-size="11" font-weight="700" text-anchor="middle">120 mm</text>
+
+    <line x1="-22" y1="0" x2="-22" y2="272" stroke="#64748b" stroke-width="1.2"/>
+    <line x1="-27" y1="0" x2="-17" y2="0" stroke="#64748b" stroke-width="1.2"/>
+    <line x1="-27" y1="272" x2="-17" y2="272" stroke="#64748b" stroke-width="1.2"/>
+    <text x="-31" y="136" fill="#cbd5e1" font-size="11" font-weight="700" text-anchor="middle" transform="rotate(-90 -31 136)">80 mm (G407: 60 mm)</text>
+  </g>
+
+  <!-- Summary notes under left panel -->
+  <rect x="58" y="514" width="466" height="102" rx="10" fill="#131e33" stroke="#1e293b"/>
+  <text x="74" y="538" fill="#f8fafc" font-size="12" font-weight="700">Clean assembly tips (Miratic IP65 / Gainta G407):</text>
+  <text x="74" y="558" fill="#cbd5e1" font-size="11.5">• Leave the ANT+ dongle plastic tip 5–8 mm outside the box (better RF signal).</text>
+  <text x="74" y="576" fill="#cbd5e1" font-size="11.5">• Mount to the rear frame with 2× 150×16 mm Velcro straps (no drilling).</text>
+  <text x="74" y="594" fill="#cbd5e1" font-size="11.5">• Use only the UART port for 5 V USB-C power (≥ 2 A).</text>
+
+  <!-- ============ RIGHT PANEL: 3D PRINTABLE ENCLOSURE ============ -->
+  <rect x="574" y="92" width="510" height="546" rx="14" fill="#0f172a" stroke="#334155" stroke-width="1.6"/>
+  <text x="596" y="122" fill="#60a5fa" font-size="11.5" font-weight="700" letter-spacing="1">OPTION 2 · PARAMETRIC 3D ENCLOSURE (BUILD123D / STL)</text>
+  <text x="596" y="144" fill="#f8fafc" font-size="16" font-weight="700">Base + Lid (112.8 × 66.8 × 30.8 mm)</text>
+  <text x="596" y="162" fill="#94a3b8" font-size="11.5">2.4 mm walls · support-free FDM print · PETG/PLA 0.2 mm</text>
+
+  <!-- Plan view of 3D base (112.8x66.8 => 395x234 px, scale 3.5 px/mm) -->
+  <g transform="translate(632, 188)">
+    <!-- Velcro strap loops (+Y and -Y) -->
+    <rect x="64" y="-22" width="90" height="22" rx="4" fill="#1e3a8a" stroke="#60a5fa" stroke-width="1.4"/>
+    <rect x="76" y="-16" width="66" height="10" rx="2" fill="#0b1220" stroke="#93c5fd" stroke-width="1"/>
+    <rect x="241" y="-22" width="90" height="22" rx="4" fill="#1e3a8a" stroke="#60a5fa" stroke-width="1.4"/>
+    <rect x="253" y="-16" width="66" height="10" rx="2" fill="#0b1220" stroke="#93c5fd" stroke-width="1"/>
+
+    <rect x="64" y="234" width="90" height="22" rx="4" fill="#1e3a8a" stroke="#60a5fa" stroke-width="1.4"/>
+    <rect x="76" y="240" width="66" height="10" rx="2" fill="#0b1220" stroke="#93c5fd" stroke-width="1"/>
+    <rect x="241" y="234" width="90" height="22" rx="4" fill="#1e3a8a" stroke="#60a5fa" stroke-width="1.4"/>
+    <rect x="253" y="240" width="66" height="10" rx="2" fill="#0b1220" stroke="#93c5fd" stroke-width="1"/>
+    <text x="197" y="-28" fill="#93c5fd" font-size="9.5" text-anchor="middle">20 mm Velcro strap loops (integrated · support-free)</text>
+
+    <!-- Outer shell -->
+    <rect x="0" y="0" width="395" height="234" rx="14" fill="#131e33" stroke="#60a5fa" stroke-width="2.2"/>
+    <!-- Inner cavity -->
+    <rect x="9" y="9" width="377" height="216" rx="6" fill="#0b1220" stroke="#475569" stroke-width="1.2"/>
+
+    <!-- 4 M3 corner bosses -->
+    <circle cx="21" cy="21" r="13" fill="#1e293b" stroke="#94a3b8" stroke-width="1.4"/>
+    <circle cx="21" cy="21" r="4.8" fill="#0b1220" stroke="#cbd5e1" stroke-width="1"/>
+    <circle cx="374" cy="21" r="13" fill="#1e293b" stroke="#94a3b8" stroke-width="1.4"/>
+    <circle cx="374" cy="21" r="4.8" fill="#0b1220" stroke="#cbd5e1" stroke-width="1"/>
+    <circle cx="21" cy="213" r="13" fill="#1e293b" stroke="#94a3b8" stroke-width="1.4"/>
+    <circle cx="21" cy="213" r="4.8" fill="#0b1220" stroke="#cbd5e1" stroke-width="1"/>
+    <circle cx="374" cy="213" r="13" fill="#1e293b" stroke="#94a3b8" stroke-width="1.4"/>
+    <circle cx="374" cy="213" r="4.8" fill="#0b1220" stroke="#cbd5e1" stroke-width="1"/>
+
+    <!-- PCB area + 4 standoffs (H=7.5 mm) -->
+    <rect x="64" y="46" width="200" height="99" rx="3" fill="#7f1d1d" fill-opacity="0.7" stroke="#f87171" stroke-width="1.4"/>
+    <circle cx="82" cy="69" r="8" fill="#334155" stroke="#cbd5e1"/>
+    <circle cx="82" cy="122" r="8" fill="#334155" stroke="#cbd5e1"/>
+    <circle cx="247" cy="69" r="8" fill="#334155" stroke="#cbd5e1"/>
+    <circle cx="247" cy="122" r="8" fill="#334155" stroke="#cbd5e1"/>
+    <text x="164" y="92" fill="#fef2f2" font-size="11" font-weight="700" text-anchor="middle">FNK0099</text>
+    <text x="164" y="106" fill="#fecaca" font-size="9" text-anchor="middle">4× standoffs H = 7.5 mm</text>
+
+    <!-- Stick cradle (+X / -Y) -->
+    <rect x="295" y="132" width="91" height="63" rx="3" fill="#064e3b" fill-opacity="0.8" stroke="#34d399" stroke-width="1.4"/>
+    <text x="340" y="160" fill="#d1fae5" font-size="9.5" font-weight="700" text-anchor="middle">Cradle</text>
+    <text x="340" y="172" fill="#a7f3d0" font-size="8.5" text-anchor="middle">RC401</text>
+
+    <!-- -X UART slot -->
+    <rect x="-3" y="61" width="12" height="32" rx="2" fill="#0b1220" stroke="#fbbf24" stroke-width="2"/>
+    <text x="-8" y="81" fill="#fcd34d" font-size="8.5" font-weight="700" text-anchor="end">UART</text>
+
+    <!-- +X RF window -->
+    <rect x="386" y="137" width="12" height="52" rx="2" fill="#0b1220" stroke="#34d399" stroke-width="2"/>
+    <text x="403" y="166" fill="#6ee7b7" font-size="8.5" font-weight="700">RF</text>
+
+    <!-- Side dim label -->
+    <text x="197" y="276" fill="#cbd5e1" font-size="11" font-weight="700" text-anchor="middle">112.8 mm ext. (108 mm int.)</text>
+  </g>
+
+  <!-- Cross section diagram (bottom of right panel) -->
+  <g transform="translate(632, 492)">
+    <text x="0" y="-8" fill="#94a3b8" font-size="10.5" font-weight="700">CROSS SECTION (TOTAL HEIGHT = 30.8 mm)</text>
+    <!-- Base walls + floor -->
+    <path d="M 0 0 L 9 0 L 9 91 L 386 91 L 386 0 L 395 0 L 395 100 L 0 100 Z" fill="#334155" stroke="#60a5fa" stroke-width="1.4"/>
+    <!-- Lid + inner lip -->
+    <path d="M 0 -10 L 395 -10 L 395 -1 L 372 -1 L 372 5 L 366 5 L 366 -1 L 29 -1 L 29 5 L 23 5 L 23 -1 L 0 -1 Z" fill="#1d4ed8" stroke="#93c5fd" stroke-width="1.3"/>
+    <!-- Standoffs inside -->
+    <rect x="78" y="64" width="12" height="27" fill="#475569" stroke="#94a3b8"/>
+    <rect x="242" y="64" width="12" height="27" fill="#475569" stroke="#94a3b8"/>
+    <!-- PCB line -->
+    <rect x="64" y="58" width="200" height="6" fill="#ef4444"/>
+    <!-- Stick cradle -->
+    <rect x="295" y="70" width="90" height="21" fill="#065f46" stroke="#34d399"/>
+    <!-- Labels -->
+    <text x="164" y="49" fill="#fca5a5" font-size="9.5" font-weight="700" text-anchor="middle">PCB (7.5 mm pin clearance)</text>
+    <text x="340" y="63" fill="#6ee7b7" font-size="9.5" font-weight="700" text-anchor="middle">ANT+ Dongle</text>
+    <text x="197" y="116" fill="#cbd5e1" font-size="10.5" text-anchor="middle">Base: 28.4 mm · Lid: 2.4 mm · Inner lip: 1.6 mm · Radial clearance: 0.35 mm</text>
+  </g>
+
+  <!-- Footer -->
+  <text x="40" y="660" fill="#64748b" font-size="11">3D Files: hardware/enclosure/domyos_tb900_base.stl · domyos_tb900_lid.stl · domyos_tb900_enclosure_assembly.step · Build123d</text>
+</svg>

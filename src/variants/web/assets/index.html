@@ -2,28 +2,38 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SmartFitness Bridge</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Domyos TB900">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#07111d">
+<link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>Domyos TB900</title>
 <style>
 @font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:block;src:url(data:font/woff2;base64,__INTER_WOFF2_BASE64__) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-:root{color-scheme:dark;--top:30px;--brand-h:44px;--title-gap:34px;--bg:#07111d;--surface:#0d1e2e;--fg:#f1f6fc;--muted:#9bb5ca;--line:#2b465d;--acc:#3982f6;--ok:#8ce1b6;--bad:#ffb9bd;--warn:#e8c081}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;grid-template-columns:226px minmax(0,1fr);background:radial-gradient(1100px 640px at 85% -10%,#173a5a73,transparent 70%),radial-gradient(900px 700px at 25% 115%,#0f2b4440,transparent 70%),var(--bg);color:var(--fg);font:14px/1.5 Inter,system-ui,sans-serif}button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}[hidden]{display:none!important}
-header{background:radial-gradient(260px 220px at 0 0,#1a3d5c40,transparent 70%),linear-gradient(180deg,#0d1e2f,#091521 55%,#08131e);border-right:1px solid var(--line);padding:var(--top) 18px}.side{position:sticky;top:var(--top)}header h1{display:flex;align-items:center;gap:11px;height:var(--brand-h);font-size:19px;line-height:1.2;margin:0 0 var(--title-gap) 6px}header h1 svg{width:38px;height:38px;flex:none}header h1 small{display:block;font-size:10px;font-weight:400;color:var(--muted);letter-spacing:2px;margin-top:5px}
-nav{display:grid;gap:10px}nav button{display:flex;align-items:center;gap:13px;background:transparent;border:1px solid transparent;border-radius:11px;color:var(--muted);min-height:50px;text-align:left;padding:12px 16px}nav button:hover{color:#dcebf8;background:#11253766}nav svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}nav button.active{background:linear-gradient(90deg,#1b3a57,#142c41);border-color:#34546f;color:white;box-shadow:inset 3px 0 0 #3982f6,0 8px 22px #0003}nav button.active svg{color:#69a6ff}
-main{position:relative;padding:var(--top) 40px 32px;max-width:1700px;min-width:0}.connection-status{position:absolute;top:var(--top);right:40px;height:var(--brand-h);display:flex;align-items:center}.connection-status .pill{margin:0}h2{font-size:28px;letter-spacing:-.5px;height:var(--brand-h);line-height:var(--brand-h);margin:0 0 var(--title-gap)}h3{font-size:17px;margin:0}p{margin:10px 0}.small,.label{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+:root{color-scheme:dark;--top:16px;--brand-h:36px;--title-gap:14px;--bg:#07111d;--surface:#0d1e2e;--fg:#f1f6fc;--muted:#9bb5ca;--line:#2b465d;--acc:#3982f6;--ok:#8ce1b6;--bad:#ffb9bd;--warn:#e8c081}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;grid-template-columns:188px minmax(0,1fr);background:radial-gradient(1100px 640px at 85% -10%,#173a5a73,transparent 70%),radial-gradient(900px 700px at 25% 115%,#0f2b4440,transparent 70%),var(--bg);color:var(--fg);font:14px/1.45 Inter,system-ui,sans-serif}button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}[hidden]{display:none!important}
+header{background:radial-gradient(260px 220px at 0 0,#1a3d5c40,transparent 70%),linear-gradient(180deg,#0d1e2f,#091521 55%,#08131e);border-right:1px solid var(--line);padding:var(--top) 14px}.side{position:sticky;top:var(--top)}header h1{display:flex;align-items:center;gap:9px;height:var(--brand-h);font-size:15px;white-space:nowrap;line-height:1.15;margin:0 0 var(--title-gap) 4px}header h1 svg{width:28px;height:28px;flex:none}header h1 small{display:block;font-size:9px;font-weight:400;color:var(--muted);letter-spacing:1.6px;margin-top:2px}
+nav{display:grid;gap:6px}nav button{display:flex;align-items:center;gap:10px;background:transparent;border:1px solid transparent;border-radius:10px;color:var(--muted);min-height:42px;text-align:left;padding:9px 13px;font-size:13px}nav button:hover{color:#dcebf8;background:#11253766}nav svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}nav button.active{background:linear-gradient(90deg,#1b3a57,#142c41);border-color:#34546f;color:white;box-shadow:inset 3px 0 0 #3982f6,0 8px 22px #0003}nav button.active svg{color:#69a6ff}
+main{position:relative;padding:var(--top) 28px 16px;max-width:1700px;min-width:0}.connection-status{position:absolute;top:var(--top);right:28px;height:var(--brand-h);display:flex;align-items:center;gap:8px}.connection-status .pill{margin:0;font-size:10px;padding:4px 9px}.conn-dot{display:inline-block;flex:none}.conn-dot.ok{width:10px;height:10px;border-radius:50%;background:#22c55e;border:0;padding:0;box-shadow:0 0 8px #22c55e99;font-size:0;overflow:hidden}.conn-dot.bad{display:inline-block;font-size:10px;padding:4px 9px}h2{font-size:22px;letter-spacing:-.4px;height:var(--brand-h);line-height:var(--brand-h);margin:0 0 var(--title-gap)}h3{font-size:16px;margin:0}p{margin:8px 0}.small,.label{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.device-badges{display:flex;align-items:center;gap:6px}.badge-sep{color:var(--muted);font-size:12px;font-weight:700;padding:0 1px;opacity:.7}.dev-badge{position:relative;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:2px;border-radius:10px;background:linear-gradient(145deg,#102334,#0a1724);border:2px solid #355269;color:var(--fg);transition:border-color .2s,background-color .2s}.dev-badge:hover{background:#142c41}.dev-badge .dev-img{width:28px;height:28px;border-radius:7px;object-fit:cover;background:#fff;flex:none;display:block;transition:opacity .2s,filter .2s}.dev-badge .dev-img.dark-bg{background:#1e1e1e}.dev-badge[data-state=connected]{border-color:#22c55e;box-shadow:0 0 0 1px #22c55e33,0 0 10px #22c55e2e}.dev-badge[data-state=disconnected]{border-color:#ef4444;box-shadow:0 0 0 1px #ef44442e}.dev-badge[data-state=disconnected] .dev-img{opacity:.68;filter:grayscale(.45)}.dev-badge[data-state=connecting]{border-color:#f59e0b}.dev-badge[data-state=connecting]::after{content:"";position:absolute;inset:-2px;border-radius:10px;border:2px solid #fbbf24;box-shadow:0 0 10px #f59e0b66;pointer-events:none;opacity:.85}@keyframes badge-pulse{0%,100%{opacity:1}50%{opacity:.18}}@media(prefers-reduced-motion:no-preference){.dev-badge[data-state=connecting]::after{animation:badge-pulse 1.4s ease-in-out infinite}}
 .card{background:radial-gradient(120% 90% at 0 0,#ffffff08,transparent 60%),linear-gradient(145deg,#0f2234,#0a1724);border:1px solid var(--line);border-radius:16px;padding:22px;min-width:0;box-shadow:0 18px 40px #00000026}.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}.head h3{overflow-wrap:anywhere}.stack{display:grid;gap:18px;min-width:0}.two-column{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;align-items:start}
 .pill{display:inline-block;border:1px solid #355269;border-radius:18px;background:#10283a;color:#bad2e5;font-size:11px;padding:6px 10px;margin:3px 5px 3px 0;overflow-wrap:anywhere}.pill.ok,.ok{color:var(--ok)}.pill.ok{background:#102d25;border-color:#265b48}.pill.bad{background:#311e27;border-color:#76404b;color:var(--bad)}.pill.warn,.pill.pending{background:#292519;border-color:#68552f;color:var(--warn)}.pill.sensor{background:#172b49;color:#b8caff}.bad{color:var(--bad)}.gray,.na{color:var(--muted)}
 .b,.service-options button{min-height:44px;border:1px solid #3d5b73;border-radius:9px;background:#162b3e;color:#dcebf8;padding:9px 15px;font-size:12px;font-weight:600}.b.primary{background:#327ceb;border-color:#5395fc;color:white}.b.danger{background:#311e27;border-color:#76404b;color:var(--bad)}.b.sec{background:transparent}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0}.row label{color:var(--muted);font-size:12px}.row>input:not([type=checkbox]),.row>select,.row>.combo{flex:1;min-width:120px}.field{display:block;margin:16px 0}.field>span{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}
 input,select{height:44px;max-width:100%;min-width:0;border:1px solid #39576e;border-radius:8px;background:#071623;color:var(--fg);padding:0 12px}input[type=checkbox]{width:22px;height:22px;accent-color:#3982f6}#firmware input[type=file]{height:auto;min-height:44px;padding:9px 12px;font-size:13px;text-align:left}#fw-progress{display:block;width:100%;height:10px;accent-color:#3982f6}#fw-progress[hidden]{display:none}.field>input,.field>select{width:100%}:focus-visible{outline:3px solid white;outline-offset:3px}
 details{min-width:0}summary{cursor:pointer;color:#bed1e2;font-size:12px;min-height:44px;display:flex;justify-content:space-between;align-items:center;gap:10px;list-style:none}summary:after{content:"⌄";font-size:18px}details[open]>summary:after{content:"⌃"}summary::-webkit-details-marker{display:none}.technical{border-top:1px solid var(--line);margin-top:18px;padding-top:8px}.technical>div{padding-top:12px}.facts{display:grid;grid-template-columns:130px minmax(0,1fr);gap:9px 14px;margin:12px 0}.facts dt{font-size:12px;color:var(--muted)}.facts dd{margin:0;min-width:0;overflow-wrap:anywhere}.service-pills,.service-options{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.service-options button[aria-pressed=true]{border-color:#76adfa;background:#234775}.service-options .required{opacity:1}.service-group{margin-bottom:10px}.status-legend{font-size:11px;color:var(--muted)}
-.training-layout{display:grid;grid-template-columns:1.48fr 1fr;gap:18px;align-items:stretch}.live-card{padding:20px 24px 6px;background:radial-gradient(55% 60% at 50% 105%,color-mix(in srgb,var(--acc) 16%,transparent),transparent 72%),radial-gradient(120% 90% at 0 0,#ffffff08,transparent 60%),linear-gradient(145deg,#0f2234,#0a1724)}.device-label{color:var(--muted);font-size:12px}.device-tile{display:grid;place-items:center;width:46px;height:46px;flex:none;border-radius:12px;color:var(--acc);background:#173654;background:linear-gradient(145deg,color-mix(in srgb,var(--acc) 22%,#0f2234),color-mix(in srgb,var(--acc) 9%,#0a1724));border:1px solid color-mix(in srgb,var(--acc) 42%,#2b465d);box-shadow:0 6px 18px color-mix(in srgb,var(--acc) 14%,transparent)}.device-icon{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.device-icon .s{opacity:.5}.device-icon .f{fill:currentColor;stroke:none;opacity:.16}.device-heading{display:flex;align-items:center;gap:12px;min-width:0}.arc-row{display:grid;grid-template-columns:minmax(0,1fr) 250px minmax(0,1fr);align-items:center}.arc{position:relative;width:250px;height:245px}.arc svg{width:100%;height:100%}.arc path{fill:none;stroke-width:10;stroke-linecap:round}.arc .track{stroke:#28425d}.arc .progress{stroke:var(--acc);filter:drop-shadow(0 0 7px color-mix(in srgb,var(--acc) 55%,transparent))}.arc-reading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:8px}.arc-reading .v{font-size:64px;font-weight:700;letter-spacing:-2px;font-variant-numeric:tabular-nums}.arc-reading .u{color:var(--muted);font-size:15px}.arc-reading .label{margin-top:13px;color:var(--acc);font-size:10px;text-transform:uppercase;text-align:center}.secondary{text-align:center}.secondary .v{display:block;font-size:27px;font-weight:600;font-variant-numeric:tabular-nums}.secondary .u{display:block;color:var(--muted);font-size:12px}.secondary .label{display:block;margin-bottom:6px}
-.control-card{padding:18px 20px;display:flex;flex-direction:column}.control-card .head{margin-bottom:10px}.control-fields{display:grid;grid-template-columns:1fr 1.25fr;gap:10px}.control-fields .field{margin:0}.control-fields .field>span{font-size:11px}.adjust{display:flex;gap:5px}.adjust input{width:100%;text-align:center;font-size:20px;padding:0 4px}.adjust button{padding:0;min-width:44px;font-size:19px}.control-actions{display:flex;gap:10px;margin-top:auto;padding-top:12px}.control-actions .b{flex:1}#ctl-state{margin-top:8px;font-size:11px}#ctl-result:not(:empty){margin-top:12px;border-top:1px solid var(--line);padding-top:10px}#confirmed-target{font-size:12px;margin-top:12px;color:var(--ok)}#training-alert{padding:10px 15px;border:1px solid #68552f;border-radius:10px;background:#292519;color:var(--warn);margin-bottom:18px}
-.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:18px}.metric{padding:18px;min-height:108px}.metric .v{font-size:28px;font-weight:600;font-variant-numeric:tabular-nums}.metric .label{display:block;margin-bottom:12px}.metric .u{color:var(--muted);font-size:11px}.history{margin-top:18px}.history .head{flex-wrap:wrap}.history svg{display:block;width:100%;height:160px}.history text{fill:var(--muted);font:11px system-ui,sans-serif}.history .series{fill:none;stroke:var(--acc);stroke-width:2.5;stroke-linejoin:round}.history .target{fill:none;stroke:#91a7bb;stroke-width:1.5;stroke-dasharray:6 5}.legend{display:flex;gap:14px;font-size:11px;color:var(--muted)}.legend i{display:inline-block;width:18px;border-top:2px solid var(--acc);margin-right:5px;vertical-align:middle}.legend .target{border-color:#91a7bb;border-top-style:dashed}.history-footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted)}#extra-metrics .metrics{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.training-layout{display:grid;grid-template-columns:1fr;gap:10px;align-items:stretch}.live-card{position:relative;--hr-c:#3982f6;padding:18px 24px 14px;border-color:color-mix(in srgb,var(--hr-c) 48%,var(--line));box-shadow:inset 0 3px 0 color-mix(in srgb,var(--hr-c) 85%,transparent),0 14px 30px #0000002e,0 0 28px color-mix(in srgb,var(--hr-c) 12%,transparent);background:radial-gradient(70% 65% at 50% 105%,color-mix(in srgb,var(--hr-c) 22%,transparent),transparent 72%),radial-gradient(120% 90% at 0 0,#ffffff08,transparent 60%),linear-gradient(145deg,#0f2234,#0a1724);transition:border-color .4s ease,box-shadow .4s ease}.live-card .ctl-level{position:absolute;top:12px;left:16px;z-index:2}.rider-switch{display:inline-flex;align-items:center;padding:2px;gap:2px;border-radius:999px;background:#07111d;border:1px solid var(--line);flex:none}.rider-switch button{border:0;border-radius:999px;background:transparent;color:var(--muted);padding:4px 11px;font-size:11px;font-weight:700;line-height:1.2;min-height:26px;transition:background-color .2s,color .2s}.rider-switch button[aria-pressed=true]{background:var(--acc);color:#fff}.device-label{color:var(--muted);font-size:12px}.device-tile{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:10px;overflow:hidden;color:var(--acc);background:#fff;border:1px solid color-mix(in srgb,var(--hr-c) 55%,#2b465d)}.device-tile img{width:100%;height:100%;object-fit:cover;display:block}.device-icon{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.device-icon .s{opacity:.5}.device-icon .f{fill:currentColor;stroke:none;opacity:.16}.device-heading{display:flex;align-items:center;gap:12px;min-width:0}.hero-hr-badge{position:absolute;top:12px;right:16px;display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;color:var(--hr-c);border:1px solid color-mix(in srgb,var(--hr-c) 60%,transparent);background:color-mix(in srgb,var(--hr-c) 16%,#07111d);white-space:nowrap;transition:color .3s,border-color .3s,background-color .3s}.hero-hr-badge::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--hr-c);box-shadow:0 0 8px var(--hr-c)}.arc-row{display:grid;grid-template-columns:minmax(0,1fr) 214px minmax(0,1fr);align-items:center;margin:0}.arc{position:relative;width:214px;height:188px}.arc svg{width:100%;height:100%}.arc path{fill:none;stroke-width:11;stroke-linecap:round}.arc .track{stroke:#28425d}.arc .progress{stroke:var(--acc);filter:drop-shadow(0 0 7px color-mix(in srgb,var(--acc) 55%,transparent))}.arc-reading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:6px}.arc-reading .v{font-size:56px;font-weight:700;letter-spacing:-2px;line-height:1;font-variant-numeric:tabular-nums}.arc-reading .u{color:var(--muted);font-size:14px;margin-top:2px}.arc-reading .label{margin-top:6px;color:var(--acc);font-size:10px;text-transform:uppercase;text-align:center}.secondary{text-align:center}.secondary .v{display:block;font-size:28px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}.secondary .u{display:block;color:var(--muted);font-size:12px}.secondary .label{display:block;margin-bottom:3px;font-size:12px}
+.hero-hr{border-top:1px solid color-mix(in srgb,var(--hr-c) 26%,var(--line));margin-top:6px;padding-top:12px;display:flex;flex-direction:column;gap:7px}.hero-hr-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.hero-hr-reading{display:flex;align-items:center;gap:6px}.hero-hr-reading svg{width:19px;height:19px;fill:var(--hr-c);color:var(--hr-c);filter:drop-shadow(0 0 6px color-mix(in srgb,var(--hr-c) 60%,transparent));transition:fill .3s}.hero-hr-reading .v{font-size:26px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}.hero-hr-reading .u{color:var(--muted);font-size:13px}.hero-hr-meta{font-size:12px;color:var(--muted);font-weight:600}.hero-hr-meta b{color:var(--hr-c)}
+.control-bar{margin-top:0;margin-bottom:10px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.control-bar-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:155px}.control-bar-head h3{font-size:14px}.ctl-level{display:inline-flex;align-items:baseline;gap:4px;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--acc) 16%,#07111d);border:1px solid color-mix(in srgb,var(--acc) 55%,transparent);font-size:11px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}.ctl-level b{font-size:15px;font-weight:800;color:var(--fg)}.ctl-level .u{font-size:10px;color:var(--muted)}.control-bar-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;flex:1;justify-content:flex-end}.control-bar-controls select,.control-bar-controls input,.control-bar-controls .b{height:44px;min-height:44px;font-size:13px}.control-bar-controls select{width:auto;min-width:146px;padding:0 12px}.control-bar-controls .adjust{display:flex;gap:8px;align-items:center}.control-bar-controls .adjust input{width:96px;text-align:center;font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;padding:0 6px;-moz-appearance:textfield}.control-bar-controls .adjust input::-webkit-outer-spin-button,.control-bar-controls .adjust input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.control-bar-controls .adjust button{padding:0;min-width:58px;width:58px;font-size:26px;font-weight:800;line-height:1;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;transition:transform .08s ease,filter .15s ease,box-shadow .15s ease}.control-bar-controls .adjust button:not(:disabled):active{transform:scale(.95)}.control-bar-controls .adjust button:not(:disabled):hover{filter:brightness(1.12)}.control-bar-controls .adjust #ctl-minus{background:linear-gradient(180deg,#592636,#3b1824);border:1.5px solid #f07184;color:#ffe2e6;box-shadow:0 4px 12px #ef44442b}.control-bar-controls .adjust #ctl-plus{background:linear-gradient(180deg,#2573f5,#1952bd);border:1.5px solid #75b1ff;color:#fff;box-shadow:0 4px 14px #3982f64d}#ctl-state{font-size:11px;color:var(--muted)}#ctl-result:not(:empty){font-size:11px;color:var(--muted)}#confirmed-target{font-size:11px;color:var(--ok)}#training-alert{padding:8px 12px;border:1px solid #68552f;border-radius:10px;background:#292519;color:var(--warn);margin-bottom:10px;font-size:12px}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}.metric{padding:14px 16px;min-height:0}.metric .v{font-size:26px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}.metric .label{display:block;margin-bottom:4px;font-size:12px}.metric .u{color:var(--muted);font-size:12px}
+.hr-zones{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.hr-zone-col{display:flex;flex-direction:column;gap:3px;min-width:0}.hr-zone{position:relative;display:grid;place-items:center;height:24px;border-radius:5px;background:var(--zc);opacity:.26;color:#07111d;font-size:11px;font-weight:800;letter-spacing:.3px;transition:opacity .25s,box-shadow .25s}.hr-zone.active{opacity:1;color:#fff;text-shadow:0 1px 2px #000c;box-shadow:0 0 0 2px #fff,0 0 12px color-mix(in srgb,var(--zc) 80%,transparent);z-index:1}.hr-zone-range{text-align:center;font-size:10px;color:var(--muted);opacity:.7;font-variant-numeric:tabular-nums}.hr-zone-col.active .hr-zone-range{color:var(--fg);opacity:1;font-weight:700}.hr-marker{position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1.5px;border-radius:2px;background:#fff;box-shadow:0 0 6px #000e;pointer-events:none}.history-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}.history{margin-top:0;padding:14px 18px 12px}.history .head{flex-wrap:wrap;margin-bottom:6px;gap:6px}.history .head h3{font-size:15px}.history svg{display:block;width:100%;height:148px}.history text{fill:var(--muted);font:10px system-ui,sans-serif}.history .series{fill:none;stroke:var(--acc);stroke-width:2.5;stroke-linejoin:round}.history .target{fill:none;stroke:#91a7bb;stroke-width:1.5;stroke-dasharray:6 5}.legend{display:flex;gap:10px;font-size:10px;color:var(--muted);align-items:center;flex-wrap:wrap}.legend i{display:inline-block;width:16px;border-top:2px solid var(--acc);margin-right:4px;vertical-align:middle}.legend .target{border-color:#91a7bb;border-top-style:dashed}.legend .zswatch{width:8px;height:8px;border-radius:2px;border:0;margin-right:3px}.history-footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:10px;color:var(--muted)}#extra-metrics{margin-top:10px;padding-top:4px}#extra-metrics>summary{min-height:32px}#extra-metrics .metrics{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 .chain{display:flex;justify-content:space-between;gap:12px;padding:14px 20px;border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:12px;margin-bottom:18px}.config-actions{border-top:1px solid var(--line);padding-top:12px;margin-top:18px}.system-advanced{margin-top:18px}.system-advanced>summary .small{display:block;margin-top:6px}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px}th,td{padding:12px 6px;border-bottom:1px solid var(--line);text-align:left;overflow-wrap:anywhere}td select{width:100%}th{color:var(--muted)}.combo{position:relative} .combo input{width:100%}
 #wifi-list,.listbox{position:absolute;left:0;right:0;top:100%;z-index:3;margin:0;padding:0;list-style:none;background:var(--bg);border:1px solid var(--line);max-height:250px;overflow:auto}#wifi-list li,.listbox li{display:flex;align-items:center;gap:10px;padding:10px;cursor:pointer}#wifi-list .ssid{flex:1;overflow-wrap:anywhere}#wifi-list li:hover,#wifi-list li[aria-selected=true],.listbox li:not([aria-disabled=true]):hover,.listbox li[aria-selected=true]{background:#234775}.listbox li[aria-disabled=true]{color:var(--muted);opacity:.5;cursor:default}.dropdown{position:relative;display:block;width:100%;height:44px;border:1px solid #39576e;border-radius:8px;background:#071623;color:var(--fg);padding:0 36px 0 12px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dropdown::after{content:"";position:absolute;right:15px;top:50%;width:7px;height:7px;border:solid var(--muted);border-width:0 2px 2px 0;transform:translateY(-70%) rotate(45deg)}.dropdown[aria-expanded=true]::after{transform:translateY(-25%) rotate(-135deg)}.bars{display:inline-flex;align-items:flex-end;gap:2px;width:22px;height:16px;flex:none}.bars i{width:4px;background:currentColor;opacity:.3}.bars i.on{opacity:1}.bars i:nth-child(1){height:4px}.bars i:nth-child(2){height:8px}.bars i:nth-child(3){height:12px}.bars i:nth-child(4){height:16px}.spin{display:none}[aria-busy=true] .spin{display:inline-block;width:12px;height:12px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);border:1px solid var(--line);background:#142b3e;border-radius:12px;padding:12px 20px;max-width:90%;z-index:5;display:none}
 @media(max-width:1150px){main{padding:var(--top) 25px 25px}.connection-status{right:25px}.arc-row{grid-template-columns:minmax(0,1fr) 210px minmax(0,1fr)}.arc{width:210px}.secondary .v{font-size:23px}.training-layout{grid-template-columns:1fr}.two-column{grid-template-columns:1fr}}
-@media(max-width:700px){body{display:block}header{border-right:0;border-bottom:1px solid var(--line);padding:16px}.side{position:static}header h1{font-size:17px;height:auto;margin:0 0 16px}header h1 svg{width:30px;height:30px}nav{display:flex;gap:6px}nav button{flex:1;justify-content:center;gap:7px;min-height:44px;padding:8px;font-size:12px;text-align:center}nav svg{width:16px;height:16px}nav button.active{box-shadow:inset 0 -3px 0 #3982f6}main{padding:16px 14px}.connection-status{position:static;height:auto;justify-content:flex-end;margin:0 0 10px}.connection-status .pill{font-size:10px}h2{font-size:25px;height:auto;line-height:1.3;margin-bottom:16px}.device-tile{width:38px;height:38px;border-radius:10px}.training-layout{display:contents}#dash{display:flex;flex-direction:column}#dash>h2{order:0}#training-alert{order:1}.live-card{order:2;padding:15px 10px 3px}.control-card{order:4;margin-top:12px;padding:16px}.history{order:5;margin-top:12px;padding:16px}#extra-metrics{order:6}.metrics{order:3;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.live-card .head{gap:8px}.head h3{font-size:14px}.device-heading{gap:8px}.device-icon{width:28px;height:28px}.live-card .pill{font-size:9px;padding:5px 7px}.arc-row{grid-template-columns:minmax(0,1fr) 180px minmax(0,1fr)}.arc{width:180px;height:190px}.arc-reading .v{font-size:48px}.arc-reading .u{font-size:12px}.arc-reading .label{font-size:8px;margin-top:9px}.secondary .v{font-size:20px}.secondary .label,.secondary .u{font-size:10px}.metric{min-height:96px;padding:14px 16px}.metric .v{font-size:25px}.metric .label{margin-bottom:8px}.control-fields{grid-template-columns:.9fr 1.2fr;gap:9px}.control-fields select{padding:0 7px;font-size:12px}.adjust input{font-size:18px}.card{border-radius:13px}.two-column{gap:12px}.facts{grid-template-columns:1fr;gap:4px}.facts dd{margin-bottom:8px}.chain{font-size:10px;padding:12px}.row>label{flex-basis:100%}.system-advanced{padding:16px}.table-wrap table,.table-wrap tbody,.table-wrap tr,.table-wrap td{display:block}.table-wrap thead{display:none}.table-wrap td{border:0;padding:5px 0}.table-wrap tr{border-bottom:1px solid var(--line);padding:12px 0}.table-wrap td[data-label]:before{content:attr(data-label) ": ";color:var(--muted)}}
+@media(max-width:700px){html{scroll-padding-top:calc(46px + env(safe-area-inset-top,0px));scroll-padding-bottom:calc(56px + env(safe-area-inset-bottom,0px))}body{display:block;min-height:100dvh}header{position:sticky;top:0;z-index:15;border-right:0;border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top,0px) + 5px) 220px 5px 8px;background:#091521}header::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#0d1e2f,#08131e);z-index:-1}.side{position:static}header h1{font-size:11.5px;height:32px;line-height:1.05;margin:0;gap:5px}header h1 svg{width:20px;height:20px}header h1 small{font-size:7px;letter-spacing:.8px;margin-top:1px}nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;gap:6px;padding:4px 10px calc(env(safe-area-inset-bottom,0px) + 4px);background:rgba(7,17,29,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line)}nav button{flex:1;flex-direction:column;justify-content:center;gap:1px;min-height:44px;padding:3px 4px;font-size:9.5px;font-weight:600;text-align:center;border-radius:10px}nav svg{width:17px;height:17px}nav button.active{box-shadow:inset 0 2px 0 #3982f6}main{padding:6px 10px calc(env(safe-area-inset-bottom,0px) + 56px);width:100%;max-width:100%}.connection-status{position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);right:8px;z-index:16;height:32px;flex-wrap:nowrap;gap:5px;justify-content:flex-end;margin:0}.connection-status .pill{font-size:9px;padding:3px 7px}.device-badges{flex-wrap:nowrap;justify-content:flex-end;gap:3px}.dev-badge{width:28px;height:28px;border-radius:7px}.dev-badge .dev-img{width:20px;height:20px;border-radius:4px}.badge-sep{display:none}#dash.active{display:flex;flex-direction:column;gap:8px;min-height:calc(100dvh - 44px - 6px - 56px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}#dash>h2{display:none}#training-alert{margin-bottom:0;padding:5px 10px;font-size:11px}h2{font-size:20px;height:auto;line-height:1.25;margin-bottom:10px}.live-card{padding:12px 12px 10px;overflow:hidden}.live-card .ctl-level{position:absolute;top:10px;left:10px;font-size:11px;padding:3px 9px}.live-card .ctl-level b{font-size:15px}.rider-switch{padding:2px;gap:1px}.rider-switch button{padding:2px 6px;font-size:10px;min-height:22px}.hero-hr-badge{display:none}.arc-row{grid-template-columns:minmax(0,1fr) 164px minmax(0,1fr);gap:2px;margin-top:8px}.arc{width:164px;height:142px}.arc-reading{padding-top:4px}.arc-reading .v{font-size:48px;letter-spacing:-1.8px}.arc-reading .u{font-size:13px;margin-top:1px}.arc-reading .label{font-size:9.5px;margin-top:3px}.secondary .v{font-size:25px;font-weight:700}.secondary .label{font-size:11px;margin-bottom:2px}.secondary .u{font-size:11px}.hero-hr{margin-top:6px;padding-top:10px;gap:6px}.hero-hr-top{align-items:center;gap:6px;flex-wrap:nowrap}.hero-hr-reading{gap:5px;flex:none}.hero-hr-reading svg{width:18px;height:18px}.hero-hr-reading .v{font-size:26px}.hero-hr-reading .u{font-size:12px}.hero-hr-meta{font-size:11px;text-align:right;line-height:1.15;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hr-zones{gap:4px}.hr-zone-col{gap:2px}.hr-zone{height:26px;font-size:11px;border-radius:6px}.hr-zone-range{font-size:9px;white-space:nowrap}.metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:0}.metric{min-height:0;padding:9px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px}.metric .label{margin-bottom:0;font-size:10px;line-height:1.1;white-space:nowrap}.metric .v{font-size:21px;font-weight:700;line-height:1.15}.metric .u{font-size:10px;line-height:1.1}.history-grid{flex:1 1 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:0;align-items:stretch}.history{padding:8px 9px 6px;display:flex;flex-direction:column;min-height:0}.history .head{margin-bottom:3px;gap:4px;flex-wrap:nowrap}.history .head h3{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.history .legend{display:none}.history svg{flex:1 1 112px;height:112px;min-height:98px;max-height:185px}.history-footer{font-size:9.5px;gap:4px;margin-top:2px}.history-footer>span:first-child{display:none}#extra-metrics{margin-top:0;padding-top:0;border-top:0}#extra-metrics>summary{min-height:24px;font-size:11px;color:var(--muted)}#extra-metrics .metrics{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:4px}.card{border-radius:15px}.two-column{gap:12px}.facts{grid-template-columns:1fr;gap:4px}.facts dd{margin-bottom:8px}.chain{font-size:10px;padding:12px}.row>label{flex-basis:100%}.system-advanced{padding:16px}.table-wrap table,.table-wrap tbody,.table-wrap tr,.table-wrap td{display:block}.table-wrap thead{display:none}.table-wrap td{border:0;padding:5px 0}.table-wrap tr{border-bottom:1px solid var(--line);padding:12px 0}.table-wrap td[data-label]:before{content:attr(data-label) ": ";color:var(--muted)}#toast{bottom:calc(env(safe-area-inset-bottom,0px) + 58px)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 /* #ifdef DEBUG_WEB */
 #debug-output{width:100%;height:320px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:12px;font:12px/1.6 monospace;resize:vertical}
@@ -31,23 +41,33 @@ details{min-width:0}summary{cursor:pointer;color:#bed1e2;font-size:12px;min-heig
 </style>
 </head>
 <body>
-<header><div class="side"><h1><svg viewBox="-.5 -5.5 41 41" aria-hidden="true"><defs><linearGradient id="logo-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1f6fc"/><stop offset="1" stop-color="#8fb9f2"/></linearGradient></defs><path fill="url(#logo-grad)" d="M1 34 22 4l8 13-12 17zm20 0L32 19l8 15z"/><path fill="none" stroke="#0b1a2a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M0 34.3 15.6 29.7C19.4 28.6 22.6 27.8 21.2 26.6 20.2 25.8 17.6 25.6 14.6 24.6 11.6 23.6 9.8 23.3 10.2 21.6 10.6 20.2 14.6 20.2 17.2 18C20.4 15.2 21.6 9 22 5"/><path fill="none" stroke="#f1f6fc" stroke-width="1.2" stroke-linecap="round" d="M22 4.5V-3.5"/><path fill="url(#logo-grad)" d="M22.6-3.5 29-1 22.6 1.5z"/></svg><span>SmartFitness<small>BRIDGE · WEBHMI</small></span></h1>
-<nav role="tablist" aria-label="Bridge panels"><button id="tab-dash" role="tab" aria-controls="dash" aria-selected="true" tabindex="0" data-tab="dash" class="active"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M6.5 13h3l2.5-5 3 8 2-3h1.5"/></svg>Training</button><button id="tab-dev" role="tab" aria-controls="dev" aria-selected="false" tabindex="-1" data-tab="dev"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="8" width="6" height="8" rx="2"/><rect x="16" y="8" width="6" height="8" rx="2"/><path d="M8 12h8"/></svg>Connections</button><button id="tab-set" role="tab" aria-controls="set" aria-selected="false" tabindex="-1" data-tab="set"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2.5v3m0 13v3M2.5 12h3m13 0h3M5.3 5.3l2.1 2.1m9.2 9.2 2.1 2.1M5.3 18.7l2.1-2.1m9.2-9.2 2.1-2.1"/></svg>System</button></nav></div></header>
+<header><div class="side"><h1><svg viewBox="-.5 -5.5 41 41" aria-hidden="true"><defs><linearGradient id="logo-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1f6fc"/><stop offset="1" stop-color="#8fb9f2"/></linearGradient></defs><path fill="url(#logo-grad)" d="M1 34 22 4l8 13-12 17zm20 0L32 19l8 15z"/><path fill="none" stroke="#0b1a2a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M0 34.3 15.6 29.7C19.4 28.6 22.6 27.8 21.2 26.6 20.2 25.8 17.6 25.6 14.6 24.6 11.6 23.6 9.8 23.3 10.2 21.6 10.6 20.2 14.6 20.2 17.2 18C20.4 15.2 21.6 9 22 5"/><path fill="none" stroke="#f1f6fc" stroke-width="1.2" stroke-linecap="round" d="M22 4.5V-3.5"/><path fill="url(#logo-grad)" d="M22.6-3.5 29-1 22.6 1.5z"/></svg><span>Domyos TB900<small>BRIDGE · WEBHMI</small></span></h1>
+<nav role="tablist" aria-label="Bridge panels"><button id="tab-dash" role="tab" aria-controls="dash" aria-selected="true" tabindex="0" data-tab="dash" class="active"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M6.5 13h3l2.5-5 3 8 2-3h1.5"/></svg>Workout</button><button id="tab-dev" role="tab" aria-controls="dev" aria-selected="false" tabindex="-1" data-tab="dev"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="8" width="6" height="8" rx="2"/><rect x="16" y="8" width="6" height="8" rx="2"/><path d="M8 12h8"/></svg>Connections</button><button id="tab-set" role="tab" aria-controls="set" aria-selected="false" tabindex="-1" data-tab="set"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2.5v3m0 13v3M2.5 12h3m13 0h3M5.3 5.3l2.1 2.1m9.2 9.2 2.1 2.1M5.3 18.7l2.1-2.1m9.2-9.2 2.1-2.1"/></svg>System</button></nav></div></header>
 <main>
-<div class="connection-status"><span id="conn" class="pill bad" role="status">Browser ↔ Bridge offline</span></div>
+<div class="connection-status"><div id="rider-switch" class="rider-switch" role="group" aria-label="Rider profile"><button type="button" data-rider="rider1" aria-pressed="true">Profile 1</button><button type="button" data-rider="rider2" aria-pressed="false">Profile 2</button></div><div class="device-badges" role="group" aria-label="Device connections">
+<button type="button" class="dev-badge" id="badge-bike" data-device="bike" data-state="disconnected" aria-label="Domyos Bike 900: disconnected" title="Domyos Bike 900 · disconnected"><img class="dev-img" src="data:image/webp;base64,__IMG_BIKE_WEBP__" alt="" width="28" height="28"></button>
+<span class="badge-sep" aria-hidden="true">→</span>
+<button type="button" class="dev-badge" id="badge-watch" data-device="watch" data-state="disconnected" aria-label="Garmin Fenix: disconnected" title="Garmin Fenix · disconnected"><img id="badge-watch-img" class="dev-img" src="data:image/webp;base64,__IMG_FENIX_WEBP__" alt="" width="28" height="28"></button>
+<button type="button" class="dev-badge" id="badge-hrm" data-device="hrm" data-state="disconnected" aria-label="HRM 600: disconnected" title="HRM 600 · disconnected"><img class="dev-img" src="data:image/webp;base64,__IMG_HRM600_WEBP__" alt="" width="28" height="28"></button>
+<button type="button" class="dev-badge" id="badge-app" data-device="app" data-state="disconnected" aria-label="MyWhoosh: disconnected" title="MyWhoosh · disconnected"><img class="dev-img dark-bg" src="data:image/webp;base64,__IMG_MYWHOOSH_WEBP__" alt="" width="28" height="28"></button>
+</div><span id="conn" class="pill bad conn-dot" role="status" aria-label="Browser ↔ Bridge offline" title="Browser ↔ Bridge offline">Offline</span></div>
 <section id="dash" class="active" role="tabpanel" aria-labelledby="tab-dash" tabindex="0">
-<h2>Training</h2><div id="training-alert" role="status" hidden></div>
-<div class="training-layout">
-<div class="card live-card"><div class="head"><div class="device-heading"><span class="device-tile"><svg id="device-icon" class="device-icon" viewBox="0 0 48 48" aria-hidden="true"></svg></span><div><h3 id="training-device">No fitness device</h3><div id="training-profile" class="device-label"></div></div></div><span id="training-state" class="pill">Waiting</span></div>
-<div class="arc-row"><div id="secondary-left" class="secondary"></div><div class="arc"><svg viewBox="0 0 270 248" aria-hidden="true"><path class="track" d="M57 202 A105 105 0 1 1 213 202"/><path id="primary-arc" class="progress" d="M57 202 A105 105 0 1 1 213 202" pathLength="100"/></svg><div id="primary-reading" class="arc-reading"></div></div><div id="secondary-right" class="secondary"></div></div>
+<h2>Workout</h2><div id="training-alert" role="status" hidden></div>
+<div id="ctl" class="card control-bar" hidden><div class="control-bar-head"><h3>Workout control</h3><div id="confirmed-target"></div><div id="ctl-state"></div></div>
+<div class="control-bar-controls"><select id="ctl-kind" aria-label="Control mode"><option value="power">Power · W</option><option value="resistance">Resistance · %</option><option value="incline">Grade · %</option><option value="speed">Speed · km/h</option></select>
+<div class="adjust"><button class="b" id="ctl-minus" aria-label="Decrease target">−</button><input id="ctl-value" aria-label="New target" type="number" step="1" placeholder="Target"><button class="b" id="ctl-plus" aria-label="Increase target">+</button></div></div><div id="ctl-result" role="status" aria-live="polite"></div>
 </div>
-<div id="ctl" class="card control-card"><div class="head"><h3>Training control</h3></div>
-<div class="control-fields"><label class="field"><span>Control</span><select id="ctl-kind"><option value="power">Power · W</option><option value="resistance">Resistance · %</option><option value="incline">Incline · %</option><option value="speed">Speed · km/h</option></select></label>
-<div class="field"><span id="ctl-value-label">New target · W</span><div class="adjust"><button class="b" id="ctl-minus" aria-label="Decrease target">−</button><input id="ctl-value" aria-labelledby="ctl-value-label" type="number" step="1" placeholder="Target"><button class="b" id="ctl-plus" aria-label="Increase target">+</button></div></div></div>
-<div id="ctl-state" class="small"></div><div class="control-actions"><button class="b primary" id="btn-apply">Apply</button></div><div id="confirmed-target"></div><div id="ctl-result" class="small" role="status" aria-live="polite"></div>
+<div class="training-layout">
+<div class="card live-card" id="hero-card"><span id="ctl-level" class="ctl-level" hidden></span><div hidden><span class="device-tile"><img id="hero-bike-img" src="data:image/webp;base64,__IMG_BIKE_WEBP__" alt="Domyos Training Bike 900" width="44" height="44"><svg id="device-icon" class="device-icon" viewBox="0 0 48 48" aria-hidden="true" hidden></svg></span><h3 id="training-device">No device</h3><div id="training-profile" class="device-label"></div><span id="training-state" class="pill" hidden>Waiting</span></div>
+<span id="hero-hr-badge" class="hero-hr-badge">HR –</span>
+<div class="arc-row"><div id="secondary-left" class="secondary"></div><div class="arc"><svg viewBox="0 0 270 248" aria-hidden="true"><path class="track" d="M57 202 A105 105 0 1 1 213 202"/><path id="primary-arc" class="progress" d="M57 202 A105 105 0 1 1 213 202" pathLength="100"/></svg><div id="primary-reading" class="arc-reading"></div></div><div id="secondary-right" class="secondary"></div></div>
+<div class="hero-hr" id="hero-hr"></div>
 </div></div>
 <div id="metrics" class="metrics"></div>
-<div class="card history"><div class="head"><h3 id="history-title">Live history</h3><div class="legend"><span><i></i>Actual</span><span id="history-target-legend"><i class="target"></i>Confirmed target</span></div></div><svg id="history-chart" role="img" aria-label="Recent measurements"></svg><div class="history-footer"><span>Last 5 minutes · this browser only</span><span id="history-state">Waiting for measurements</span></div></div>
+<div class="history-grid">
+<div class="card history"><div class="head"><h3 id="history-title">Power history</h3><div class="legend"><span><i></i>Actual</span><span id="history-target-legend"><i class="target"></i>Target</span></div></div><svg id="history-chart" role="img" aria-label="Session history"></svg><div class="history-footer"><span id="history-window">Session · 5 min window</span><span id="history-state">Waiting for measurements</span></div></div>
+<div class="card history"><div class="head"><h3 id="hr-history-title">HR history</h3><div class="legend"><span><i class="zswatch" style="background:#94a3b8"></i>Z1</span><span><i class="zswatch" style="background:#3b82f6"></i>Z2</span><span><i class="zswatch" style="background:#22c55e"></i>Z3</span><span><i class="zswatch" style="background:#f97316"></i>Z4</span><span><i class="zswatch" style="background:#ef4444"></i>Z5</span></div></div><svg id="hr-history-chart" role="img" aria-label="Session heart rate"></svg><div class="history-footer"><span id="hr-history-window">Session · 5 min window · Garmin zones</span><span id="hr-history-state">Waiting for measurements</span></div></div>
+</div>
 <details id="extra-metrics" class="technical"><summary>More measurements</summary><div id="other-metrics" class="metrics"></div></details>
 </section>
 <section id="dev" role="tabpanel" aria-labelledby="tab-dev" tabindex="0" hidden><h2>Connections</h2>
@@ -63,7 +83,7 @@ details{min-width:0}summary{cursor:pointer;color:#bed1e2;font-size:12px;min-heig
 <div class="card device-card" id="card-receiver"><h3>03 · App / display</h3><div id="r-state" class="service-pills"></div><p class="small">Connection and control ownership are independent.</p><details class="technical"><summary>Technical details</summary><div><dl class="facts"><dt>Name</dt><dd id="r-name"></dd><dt id="r-id-label">Address</dt><dd id="r-id"></dd><dt>Protocol</dt><dd id="r-protocol"></dd></dl><p id="r-note" class="small"></p></div></details></div>
 </div>
 <div class="card device-card" id="card-bridge"><div class="head"><h3>02 · Bridge output</h3><span id="output-state" class="pill">Waiting</span></div>
-<div class="field"><span id="l-outputProtocol">Output format</span><select id="c-outputProtocol" aria-labelledby="l-outputProtocol"><option value="ble-ftms">Bluetooth · FTMS</option><option value="ant-fec">ANT+ FE-C</option><option value="off">Off</option></select></div><p id="c-outputHint" class="small"></p>
+<div class="field"><span id="l-outputProtocol">Output format</span><select id="c-outputProtocol" aria-labelledby="l-outputProtocol"><option value="ble-ftms">Bluetooth · FTMS</option><option value="ant-fec">ANT+ FE-C</option><option value="both">Bluetooth FTMS + ANT+ FE-C</option><option value="off">Off</option></select></div><p id="c-outputHint" class="small"></p>
 <label class="field"><span>Name for apps</span><input id="c-ftmsName" maxlength="20"></label>
 <div class="field"><span id="l-ftmsOutputProfile">Device profile</span><select id="c-ftmsOutputProfile" aria-labelledby="l-ftmsOutputProfile"><option value="auto">Automatic · follow input</option><option value="bike">Indoor bike</option><option value="treadmill">Treadmill</option><option value="cross-trainer">Cross trainer</option><option value="rower">Rower</option><option value="step-climber">Step climber</option><option value="stair-climber">Stair climber</option></select></div>
 <div id="ble-services"><h3>BLE services</h3><div id="c-ftmsServices" class="service-options" role="group" aria-label="BLE output services"></div><div id="ftms-service-state" class="service-pills"></div><p id="c-ftmsRestart" class="small"></p></div>
@@ -119,9 +139,16 @@ function renderServiceControls(){
    b.onclick=()=>{const current=serviceMasks[kind]||1,next=current^bit;if(!next){toast("select at least one ANT+ channel or choose Auto",false);return}serviceMasks[kind]=kind==="ftms"?next|1:next;markDirty("output");renderServiceControls()};buttons.push(b)}
   fill(group,buttons);group.dataset.render=key;if(focused)group.querySelector('[data-service="'+focused+'"]')?.focus()}}
  const selected=$("c-outputProtocol").value;
- $("ant-services").hidden=!antAvailable||selected!=="ant-fec";$("ble-services").hidden=selected!=="ble-ftms";
- const antMask=serviceMasks.ant||1;$("c-antWarning").hidden=!antAvailable||selected!=="ant-fec"||(antMask&3)!==3;
+ $("ant-services").hidden=!antAvailable||(selected!=="ant-fec"&&selected!=="both");$("ble-services").hidden=selected!=="ble-ftms"&&selected!=="both";
+ const antMask=serviceMasks.ant||1;$("c-antWarning").hidden=!antAvailable||(selected!=="ant-fec"&&selected!=="both")||(antMask&3)!==3;
  $("c-ftmsRestart").textContent=(serviceMasks.ftms||1)!==(configuredFtmsServices||1)?"Save + restart to apply this BLE service selection; re-pair your client.":(status.ftmsOutput||{}).restartRequired?"Saved BLE service changes pending: restart and re-pair your client.":"Save + restart after changing BLE services; re-pair your client.";
+}
+function updateOutputHint(){
+ const sel=$("c-outputProtocol").value,hint=$("c-outputHint");
+ if(!antAvailable&&(sel==="ant-fec"||sel==="both")){hint.textContent="ANT+ FE-C is not available on this hardware.";hint.hidden=false;return}
+ if(sel==="both"){hint.textContent="Simultaneous output: BLE FTMS (iPad/MyWhoosh) + ANT+ (Garmin watch). Tip: when MyWhoosh controls resistance via BLE, set ANT+ channels to Power + Speed/cadence (without FE-C) to avoid control conflicts.";hint.hidden=false;return}
+ if(sel==="ant-fec"){hint.textContent="ANT+ FE-C needs an ANT+ USB stick (e.g. COOSPO) on the board's USB-OTG port.";hint.hidden=false;return}
+ hint.hidden=true;
 }
 function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined&&text!==null)e.textContent=String(text);if(cls)e.className=cls;return e}
 function pill(text,kind){return el("span",text,"pill"+(kind?" "+kind:""))}
@@ -130,12 +157,12 @@ function renderBridge(){
  const f=status.ftmsOutput||{},a=status.antOutput||{},op=$("c-outputProtocol").value,applied=op===(status.outputProtocol||"ble-ftms");
  fact("b-name",f.name?el("b",f.name):"–",!f.name);
  fact("b-ant",a.deviceNumber?"#"+a.deviceNumber+(a.available?"":" · no ANT+ hardware"):"–",!a.deviceNumber||!a.available);
- $("b-sent-label").textContent=op==="ant-fec"?"Sent ANT+ channels":"Sent services / characteristics";
- let groups;
- if(op==="ble-ftms")groups=(f.services||[]).filter(sv=>sv.enabled).map(sv=>{const kind=applied&&sv.active?"ok":"pending",svc=pill(sv.name+(sv.uuid?" · "+sv.uuid:""),"sensor");if(sv.uuid)svc.title=fullUuid(sv.uuid);
-  return[svc,...(sv.characteristics||[]).map(ch=>{const b=pill((ch.name||ch.uuid)+" ("+ch.uuid+") · "+String(ch.properties||"").toUpperCase(),kind);b.title=fullUuid(sv.uuid)+" / "+fullUuid(ch.uuid);return b})]});
- else if(op==="ant-fec")groups=(a.channels||[]).filter(ch=>ch.enabled).map(ch=>{const open=applied&&ch.open;return[pill(ch.name,"sensor"),pill("device type "+ch.deviceType+" · device #"+(a.deviceNumber||0)+" · "+(open?"OPEN":"PENDING"),open?"ok":"pending")]});
- else groups=[[pill("output off – nothing is sent","pending")]];
+ $("b-sent-label").textContent=op==="ant-fec"?"Sent ANT+ channels":op==="both"?"Sent BLE services & ANT+ channels":"Sent services / characteristics";
+ let groups=[];
+ if(op==="ble-ftms"||op==="both")groups.push(...(f.services||[]).filter(sv=>sv.enabled).map(sv=>{const kind=applied&&sv.active?"ok":"pending",svc=pill(sv.name+(sv.uuid?" · "+sv.uuid:""),"sensor");if(sv.uuid)svc.title=fullUuid(sv.uuid);
+  return[svc,...(sv.characteristics||[]).map(ch=>{const b=pill((ch.name||ch.uuid)+" ("+ch.uuid+") · "+String(ch.properties||"").toUpperCase(),kind);b.title=fullUuid(sv.uuid)+" / "+fullUuid(ch.uuid);return b})]}));
+ if(op==="ant-fec"||op==="both")groups.push(...(a.channels||[]).filter(ch=>ch.enabled).map(ch=>{const open=applied&&ch.open;return[pill(ch.name,"sensor"),pill("device type "+ch.deviceType+" · device #"+(a.deviceNumber||0)+" · "+(open?"OPEN":"PENDING"),open?"ok":"pending")]}));
+ if(op==="off")groups=[[pill("output off – nothing is sent","pending")]];
  if(!groups.length)groups=[[pill("none","pending")]];
  fill($("b-sent"),groups.map(items=>{const g=el("div",null,"service-pills service-group");g.append(...items);return g}));
  $("b-note").textContent=applied?"These are the currently advertised services and channel states.":"Not applied yet: save output to switch the format.";}
@@ -151,6 +178,11 @@ function renderReceiver(){
   fact("r-id",a.display?"not transmitted by ANT+ displays":"–",true);fact("r-protocol","ANT+ FE-C");
   fill($("r-state"),[pill(a.display?"display connected":"waiting for display",a.display?"ok":"pending"),pill(a.control?"display has control":"no display control",a.control?"ok":"pending")]);
   $("r-note").textContent="ANT+ displays listen to the bridge channel (device #"+(a.deviceNumber||0)+") and only acknowledge it; they send no device number of their own.";
+ }else if(op==="both"){
+  fact("r-name",(f.client?"BLE app":"–")+" / "+(a.display?"ANT+ display":"–"),!f.client&&!a.display);$("r-id-label").textContent="BLE / ANT+";
+  fact("r-id",(f.clientAddress||"–")+" · #"+(a.deviceNumber||0),!f.clientAddress&&!a.deviceNumber);fact("r-protocol","BLE FTMS + ANT+");
+  fill($("r-state"),[pill(f.client?"BLE app connected":f.advertising?"BLE advertising":"BLE off",f.client?"ok":"pending"),pill(a.display?"ANT+ display connected":a.open?"ANT+ waiting":"ANT+ off",a.display?"ok":"pending"),pill(f.control?"BLE control":a.control?"ANT+ control":"no control",f.control||a.control?"ok":"pending")]);
+  $("r-note").textContent="Dual output active: BLE apps and ANT+ displays connect simultaneously.";
  }else{
   fact("r-name","–",true);$("r-id-label").textContent="Address";fact("r-id","–",true);fact("r-protocol","Off");
   fill($("r-state"),[pill("output off","pending")]);$("r-note").textContent="Select an output format under Bridge to connect an app or display.";
@@ -160,7 +192,12 @@ function fullUuid(uuid){const short=/^(?:0x)?([0-9a-f]{4})$/i.exec(uuid);return 
 function fill(node,items){node.replaceChildren(...items)}
 function toast(msg,ok){const t=$("toast");t.textContent=msg;t.className=ok===undefined?"":ok?"ok":"bad";t.style.display="block";clearTimeout(t._h);t._h=setTimeout(()=>t.style.display="none",4000)}
 const tabs=Array.from(document.querySelectorAll('nav [role="tab"]'));
-function selectTab(b){tabs.forEach(t=>{const active=t===b;t.classList.toggle("active",active);t.setAttribute("aria-selected",String(active));t.tabIndex=active?0:-1;const panel=$(t.dataset.tab);panel.classList.toggle("active",active);panel.hidden=!active});if((b.dataset.tab==="set"||b.dataset.tab==="dev")&&!configLoaded)loadConfig();if(b.dataset.tab==="set")loadFirmware();
+let wakeLock=null;async function syncWakeLock(){try{if(document.visibilityState==="visible"&&!$("dash").hidden&&"wakeLock"in navigator){if(!wakeLock)wakeLock=await navigator.wakeLock.request("screen");wakeLock?.addEventListener("release",()=>{wakeLock=null})}else if(wakeLock){await wakeLock.release();wakeLock=null}}catch(e){wakeLock=null}}
+document.addEventListener("visibilitychange",()=>{syncWakeLock();if(document.visibilityState==="visible")ensureWsAlive()});syncWakeLock();
+document.addEventListener("pointerdown",()=>{if(!wakeLock)syncWakeLock()},{passive:true});
+addEventListener("pageshow",()=>ensureWsAlive());
+addEventListener("online",()=>ensureWsAlive());
+function selectTab(b){tabs.forEach(t=>{const active=t===b;t.classList.toggle("active",active);t.setAttribute("aria-selected",String(active));t.tabIndex=active?0:-1;const panel=$(t.dataset.tab);panel.classList.toggle("active",active);panel.hidden=!active});syncWakeLock();if((b.dataset.tab==="set"||b.dataset.tab==="dev")&&!configLoaded)loadConfig();if(b.dataset.tab==="set")loadFirmware();
 // #ifdef DEBUG_WEB
  if(debugVisible())loadDebug();
 // #endif
@@ -177,10 +214,10 @@ async function poll(id,n){ // fallback when the WebSocket result does not arrive
 function finish(res){const cb=pending[res.id];if(!cb)return;delete pending[res.id];cb(res)}
 async function run(endpoint,body,quiet){const r=await post(endpoint,body);if(r&&!quiet)toast(r.message,r.ok);return r}
 function fmt(v){return v===null||v===undefined?"–":(Math.round(v*10)/10).toString()}
-const metricNames={speed:"Speed",distance:"Distance",cadence:"Cadence",power:"Power",heartRate:"Heart rate",incline:"Incline",elapsed:"Elapsed time",resistance:"Resistance",averageSpeed:"Average speed",averageCadence:"Average cadence",averagePower:"Average power",totalEnergy:"Total energy",energyPerHour:"Energy per hour",energyPerMinute:"Energy per minute",metabolicEquivalent:"MET",remainingTime:"Remaining time",rampAngle:"Ramp angle",positiveElevationGain:"Elevation gain",negativeElevationGain:"Elevation loss",pace:"Pace",averagePace:"Average pace",strokeCount:"Strokes",stepCount:"Steps",strideCount:"Strides",floors:"Floors",forceOnBelt:"Belt force"};
-const metricUnits={speed:"km/h",distance:"m",cadence:"rpm",power:"W",heartRate:"bpm",incline:"%",elapsed:"s",resistance:"level",averageSpeed:"km/h",averageCadence:"rpm",averagePower:"W",totalEnergy:"kcal",energyPerHour:"kcal/h",energyPerMinute:"kcal/min",metabolicEquivalent:"MET",remainingTime:"s",rampAngle:"°",positiveElevationGain:"m",negativeElevationGain:"m",pace:"s/500m",averagePace:"s/500m",strokeCount:"strokes",stepCount:"steps",strideCount:"strides",floors:"floors",forceOnBelt:"N"};
+const metricNames={speed:"Speed",distance:"Distance",cadence:"Cadence",power:"Power",heartRate:"Heart rate",averageHeartRate:"Avg HR",incline:"Grade",elapsed:"Time",resistance:"Level",averageSpeed:"Avg speed",averageCadence:"Avg cadence",averagePower:"Avg power",totalEnergy:"Active cal",energyPerHour:"Energy per hour",energyPerMinute:"Energy per minute",metabolicEquivalent:"MET",remainingTime:"Remaining time",rampAngle:"Ramp angle",positiveElevationGain:"Elevation gain",negativeElevationGain:"Elevation loss",pace:"Pace",averagePace:"Avg pace",strokeCount:"Strokes",stepCount:"Steps",strideCount:"Strides",floors:"Floors",forceOnBelt:"Force"};
+const metricUnits={speed:"km/h",distance:"m",cadence:"rpm",power:"W",heartRate:"bpm",averageHeartRate:"bpm",incline:"%",elapsed:"s",resistance:"/ 32",averageSpeed:"km/h",averageCadence:"rpm",averagePower:"W",totalEnergy:"kcal",energyPerHour:"kcal/h",energyPerMinute:"kcal/min",metabolicEquivalent:"MET",remainingTime:"s",rampAngle:"°",positiveElevationGain:"m",negativeElevationGain:"m",pace:"s/500m",averagePace:"s/500m",strokeCount:"strokes",stepCount:"steps",strideCount:"strides",floors:"floors",forceOnBelt:"N"};
 const profiles={
- bike:{name:"Indoor bike",color:"#3982f6",main:"power",sides:["cadence","distance"],cards:["elapsed","heartRate","totalEnergy","speed"],scale:500,icon:'<path class="s" d="M9 41h30"/><circle class="f" cx="31" cy="30" r="8"/><path d="M15 41l5-17 11 6M19.5 24 17.5 14M13 13h9.5M31 30l2-15M29.5 14.5h6a2.5 2.5 0 0 1 2.5 2.5v1.5M34.5 41 31 30"/><circle cx="31" cy="30" r="8"/><circle cx="31" cy="30" r="1.6"/>'},
+ bike:{name:"Indoor bike · 32 levels",color:"#3982f6",main:"power",sides:["cadence","speed"],cards:["averageHeartRate","elapsed","totalEnergy","distance"],scale:500,icon:'<path class="s" d="M9 41h30"/><circle class="f" cx="31" cy="30" r="8"/><path d="M15 41l5-17 11 6M19.5 24 17.5 14M13 13h9.5M31 30l2-15M29.5 14.5h6a2.5 2.5 0 0 1 2.5 2.5v1.5M34.5 41 31 30"/><circle cx="31" cy="30" r="8"/><circle cx="31" cy="30" r="1.6"/>'},
  treadmill:{name:"Treadmill",color:"#ff912f",main:"speed",sides:["incline","distance"],cards:["elapsed","heartRate","totalEnergy","pace"],scale:25,icon:'<path class="s" d="M9 38v3m24-3v3"/><rect class="f" x="5" y="32" width="33" height="6" rx="3"/><rect x="5" y="32" width="33" height="6" rx="3"/><path d="m35 32 3.5-19M33 8.5h9a1.5 1.5 0 0 1 1.5 1.5v2.5a1.5 1.5 0 0 1-1.5 1.5h-9a1.5 1.5 0 0 1-1.5-1.5V10A1.5 1.5 0 0 1 33 8.5ZM37.6 18H26"/><path class="s" d="M10 35h1m6 0h1m6 0h1m6 0h1"/>'},
  rower:{name:"Rower",color:"#35d77a",main:"cadence",sides:["power","distance"],cards:["elapsed","heartRate","totalEnergy","pace"],scale:60,icon:'<path class="s" d="M8 33v6m24-6v6M28 19.5l8 6"/><circle class="f" cx="36" cy="26" r="7"/><circle cx="36" cy="26" r="7"/><circle cx="36" cy="26" r="1.5"/><path d="M5 33h27"/><rect x="11" y="27.5" width="9" height="3.5" rx="1.75"/><path d="m27 33 3.5-9M22 19.5h6"/>'},
  "cross-trainer":{name:"Cross trainer",color:"#ae88ff",main:"resistance",sides:["cadence","distance"],cards:["elapsed","heartRate","totalEnergy","power"],scale:30,icon:'<path class="s" d="M5 41h36M38 9l-4 13"/><circle class="f" cx="11" cy="31" r="6.5"/><circle cx="11" cy="31" r="6.5"/><circle cx="11" cy="31" r="1.5"/><path d="M11 31 31 37.5M28.5 38h7M34 22 28 7M34 22l-2.5 15M36 41V22m-3-4.5h6"/>'},
@@ -188,11 +225,11 @@ const profiles={
  "stair-climber":{name:"Stair climber",color:"#f3be4f",main:"cadence",sides:["floors","stepCount"],cards:["elapsed","heartRate","totalEnergy","positiveElevationGain"],scale:160,icon:'<path class="f" d="M5 40h8v-6h7v-6h7v-6h7v18z"/><path d="M5 40h8v-6h7v-6h7v-6h7M38 41V12M34 8.5h8a1.5 1.5 0 0 1 1.5 1.5v2.5a1.5 1.5 0 0 1-1.5 1.5h-8a1.5 1.5 0 0 1-1.5-1.5V10A1.5 1.5 0 0 1 34 8.5Z"/><path class="s" d="M8 30 31 15M4 41h38"/>'}
 };
 const genericProfile={name:"Fitness device",color:"#99b5cf",main:"power",sides:["cadence","distance"],cards:["elapsed","heartRate","totalEnergy","speed"],scale:500,icon:'<rect class="f" x="5" y="8" width="38" height="32" rx="8"/><path d="M8 25h7l3.5-8 6 16 4.5-11 2.5 3H40"/>'};
-let activeProfile=genericProfile,profileKey="",sourceKey="",history=[],lastHistory=0,lastStatus=0,online=false,controlBusy=false,controlKind="",renderedIcon="";
+let activeProfile=genericProfile,profileKey="",sourceKey="",history=[],hrHistory=[],hrSum=0,hrCount=0,lastHistory=0,lastStatus=0,online=false,controlBusy=false,controlKind="",renderedIcon="";
 const controlUnits={power:"W",resistance:"%",incline:"%",speed:"km/h"};
 function effectiveProfile(s){return(s.outputProtocol==="ant-fec"?s.antOutput?.profile:s.outputProtocol==="off"?s.input?.profile:s.ftmsOutput?.profile)||s.input?.profile||""}
 function metricLabel(key){
- if(key==="cadence")return profileKey==="rower"?"Stroke rate":profileKey.includes("climber")||profileKey==="cross-trainer"?"Step rate":"Cadence";
+ if(key==="cadence")return profileKey==="rower"?"Stroke rate":profileKey.includes("climber")||profileKey==="cross-trainer"?"Steps/min":"Cadence";
  return metricNames[key]||key;
 }
 function metricUnit(key){
@@ -212,15 +249,146 @@ function reading(node,key,value){
  const v=el("span",metricValue(key,value),"v");v.id="m-"+key;
  fill(node,[el("span",metricLabel(key),"label"),v,el("span",metricUnit(key),"u")]);
 }
+const RIDER_PROFILES={
+ rider1:{label:"Profile 1",maxHr:185,watchName:"Garmin Fenix",watchImg:"data:image/webp;base64,__IMG_FENIX_WEBP__",zones:[
+  {id:"Z1",name:"Recovery",min:93,max:110,color:"#94a3b8"},
+  {id:"Z2",name:"Aerobic base",min:111,max:129,color:"#3b82f6"},
+  {id:"Z3",name:"Tempo",min:130,max:147,color:"#22c55e"},
+  {id:"Z4",name:"Threshold",min:148,max:166,color:"#f97316"},
+  {id:"Z5",name:"VO₂ max",min:167,max:185,color:"#ef4444"}
+ ]},
+ rider2:{label:"Profile 2",maxHr:175,watchName:"Garmin Venu",watchImg:"data:image/webp;base64,__IMG_VENU4_WEBP__",zones:[
+  {id:"Z1",name:"Recovery",min:88,max:104,color:"#94a3b8"},
+  {id:"Z2",name:"Aerobic base",min:105,max:122,color:"#3b82f6"},
+  {id:"Z3",name:"Tempo",min:123,max:139,color:"#22c55e"},
+  {id:"Z4",name:"Threshold",min:140,max:157,color:"#f97316"},
+  {id:"Z5",name:"VO₂ max",min:158,max:175,color:"#ef4444"}
+ ]}
+};
+let riderKey="rider1";
+try{const saved=localStorage.getItem("tb900_rider");if(saved&&RIDER_PROFILES[saved])riderKey=saved}catch(e){}
+let activeRider=RIDER_PROFILES[riderKey],HR_MAX=activeRider.maxHr,HR_ZONES=activeRider.zones;
+const DEVICE_LABELS={bike:"Domyos Bike 900",watch:activeRider.watchName,hrm:"HRM 600",app:"MyWhoosh"};
+function applyRiderVisuals(){
+ const img=$("badge-watch-img");if(img)img.src=activeRider.watchImg;
+ DEVICE_LABELS.watch=activeRider.watchName;
+ document.querySelectorAll("#rider-switch button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.rider===riderKey)));
+}
+function setRider(key){
+ if(!RIDER_PROFILES[key])return;
+ riderKey=key;activeRider=RIDER_PROFILES[key];HR_MAX=activeRider.maxHr;HR_ZONES=activeRider.zones;
+ try{localStorage.setItem("tb900_rider",key)}catch(e){}
+ applyRiderVisuals();renderDeviceBadges(status);renderHeroHr(status.telemetry?.heartRate);renderHrHistory();
+}
+document.querySelectorAll("#rider-switch button").forEach(b=>{b.onclick=()=>setRider(b.dataset.rider)});
+applyRiderVisuals();
+const STATE_LABELS={connected:"connected",connecting:"connecting…",disconnected:"disconnected"};
+function resolveDeviceState(kind,s){
+ const explicit=s.devices?.[kind];
+ if(explicit==="connected"||explicit==="connecting"||explicit==="disconnected")return explicit;
+ if(kind==="bike"){if(dataFresh())return"connected";return s.input?.link==="reconnecting"||s.input?.scanning?"connecting":"disconnected"}
+ if(kind==="watch"){const a=s.antOutput||{};return a.enabled&&a.open&&a.display?"connected":a.enabled?"connecting":"disconnected"}
+ if(kind==="hrm"){if(online&&Number.isFinite(s.telemetry?.heartRate)&&s.telemetry.heartRate>0)return"connected";return s.input?.scanning?"connecting":"disconnected"}
+ const f=s.ftmsOutput||{};return f.enabled&&f.client?"connected":f.enabled&&f.advertising?"connecting":"disconnected";
+}
+function renderDeviceBadges(s){
+ const dev=!!s.devSimulator;
+ for(const kind of["bike","watch","hrm","app"]){
+  const b=$("badge-"+kind);if(!b)continue;
+  const st=resolveDeviceState(kind,s);
+  b.dataset.state=st;
+  const label=DEVICE_LABELS[kind]+": "+STATE_LABELS[st];
+  b.setAttribute("aria-label",label);
+  b.title=label+(dev?" (click to test state)":"");
+ }
+}
+for(const kind of["bike","watch","hrm","app"]){
+ const b=$("badge-"+kind);if(!b)continue;
+ b.onclick=async()=>{
+  if(status.devSimulator){
+   try{const r=await fetch("/api/dev/device-state",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({device:kind})});if(r.ok)renderStatus(await r.json())}catch(e){}
+  }else{selectTab($("tab-dev"))}
+ };
+}
+function hrZoneFor(bpm){
+ if(!Number.isFinite(bpm)||bpm<=0)return null;
+ if(bpm<HR_ZONES[0].min)return{id:"< Z1",name:"Below Z1",min:0,max:HR_ZONES[0].min-1,color:"#64748b",index:-1,pct:0};
+ for(let i=0;i<HR_ZONES.length;i++){
+  const z=HR_ZONES[i];
+  if(bpm<=z.max||i===HR_ZONES.length-1){
+   const span=Math.max(1,z.max-z.min);
+   const pct=Math.max(0,Math.min(100,(bpm-z.min)/span*100));
+   return{...z,index:i,pct};
+  }
+ }
+ return null;
+}
+function renderHeroHr(value){
+ const host=$("hero-hr"),hero=$("hero-card"),badge=$("hero-hr-badge");
+ const z=hrZoneFor(value);
+ const accent=z?z.color:"#3982f6";
+ hero.style.setProperty("--hr-c",accent);
+ if(z&&z.index>=0){
+  badge.textContent=z.id+" · "+z.name+" · "+z.min+"–"+z.max+" bpm";
+ }else if(z){
+  badge.textContent="< Z1 · "+Math.round(value)+" bpm";
+ }else{
+  badge.textContent="HR –";
+ }
+ const top=el("div",null,"hero-hr-top");
+ const readingWrap=el("div",null,"hero-hr-reading");
+ const heart=svgNode("svg",{viewBox:"0 0 24 24","aria-hidden":"true"});
+ heart.append(svgNode("path",{d:"M12 20.6s-7.4-4.5-9.5-9C1.1 8.5 2.7 5 6.4 4.5c2-.3 3.7.7 5.6 2.8 1.9-2.1 3.6-3.1 5.6-2.8 3.7.5 5.3 4 3.9 7.1-2.1 4.5-9.5 9-9.5 9Z"}));
+ const v=el("span",metricValue("heartRate",value),"v");v.id="m-heartRate";
+ readingWrap.append(heart,v,el("span","bpm","u"));
+ const meta=el("div",null,"hero-hr-meta");
+ if(z&&z.index>=0){
+  const b=el("b",z.id+" · "+z.name);
+  meta.append(b,document.createTextNode(" ("+z.min+"–"+z.max+" bpm · max "+HR_MAX+")"));
+ }else if(z){
+  meta.textContent="Below Z1 (< "+HR_ZONES[0].min+" bpm · max "+HR_MAX+")";
+ }else{
+  meta.textContent="Heart rate · Garmin zones (max "+HR_MAX+")";
+ }
+ top.append(readingWrap,meta);
+ const bar=el("div",null,"hr-zones");
+ bar.setAttribute("role","meter");
+ bar.setAttribute("aria-label","Garmin heart rate zones");
+ bar.setAttribute("aria-valuemin",String(HR_ZONES[0].min));
+ bar.setAttribute("aria-valuemax",String(HR_MAX));
+ if(Number.isFinite(value)&&value>0)bar.setAttribute("aria-valuenow",String(Math.round(value)));
+ if(z)bar.setAttribute("aria-valuetext",Math.round(value)+" bpm ("+(z.index>=0?z.id+" "+z.name:z.name)+")");
+ HR_ZONES.forEach((zone,idx)=>{
+  const active=!!(z&&z.index===idx);
+  const col=el("div",null,"hr-zone-col"+(active?" active":""));
+  const seg=el("span",zone.id,"hr-zone"+(active?" active":""));
+  seg.style.setProperty("--zc",zone.color);
+  seg.title=zone.id+" · "+zone.name+" ("+zone.min+"–"+zone.max+" bpm)";
+  if(active){
+   const mark=el("span",null,"hr-marker");
+   mark.style.left=z.pct.toFixed(1)+"%";
+   seg.append(mark);
+  }
+  const rng=el("span",zone.min+"–"+zone.max,"hr-zone-range");
+  col.append(seg,rng);
+  bar.append(col);
+ });
+ fill(host,[top,bar]);
+}
 function metricCard(key,value){const card=el("div",null,"card metric");reading(card,key,value);card.insertBefore(document.createTextNode(" "),card.lastChild);return card}
 function dataFresh(){return online&&Date.now()-lastStatus<6000&&!status.input?.stale&&!["disconnected","error","fault"].includes(status.state)}
 function renderMetrics(telemetry){
- const fresh=dataFresh(),values=fresh?telemetry||{}:{},p=activeProfile;
+ const fresh=dataFresh(),raw=fresh?telemetry||{}:{},p=activeProfile;
+ const avgHr=Number.isFinite(raw.averageHeartRate)&&raw.averageHeartRate>0?raw.averageHeartRate:(hrCount>0?Math.round(hrSum/hrCount):undefined);
+ const values={...raw,averageHeartRate:avgHr};
  reading($("primary-reading"),p.main,values[p.main]);$("primary-reading").append($("primary-reading").firstChild);
  reading($("secondary-left"),p.sides[0],values[p.sides[0]]);reading($("secondary-right"),p.sides[1],values[p.sides[1]]);
+ renderHeroHr(values.heartRate);
+ const lvl=$("ctl-level"),showLvl=p===profiles.bike||Number.isFinite(values.resistance);
+ if(lvl){lvl.hidden=!showLvl;if(showLvl)fill(lvl,[document.createTextNode("Level "),el("b",Number.isFinite(values.resistance)?fmt(values.resistance):"–"),el("span","/ 32","u")])}
  fill($("metrics"),p.cards.map(key=>metricCard(key,values[key])));
- const used=new Set([p.main,...p.sides,...p.cards]);
- const extra=Object.entries(values).filter(([key,value])=>!used.has(key)&&Number.isFinite(value));
+ const used=new Set([p.main,"heartRate",...p.sides,...p.cards,...(showLvl?["resistance"]:[])]);
+ const extra=Object.entries(raw).filter(([key,value])=>!used.has(key)&&Number.isFinite(value));
  fill($("other-metrics"),extra.map(([key,value])=>metricCard(key,value)));$("extra-metrics").hidden=!extra.length;
  const value=values[p.main],amount=Number.isFinite(value)?Math.max(0,Math.min(100,value/p.scale*100)):0;
  $("primary-arc").style.strokeDasharray=amount+" 100";$("primary-arc").style.visibility=Number.isFinite(value)?"visible":"hidden";
@@ -230,57 +398,135 @@ function renderControls(){
  for(const option of select.options)option.disabled=!choices.includes(option.value);
  if(!choices.includes(select.value)){const available=[...select.options].find(option=>!option.disabled);if(available)select.value=available.value}
  const enabled=dataFresh()&&status.canControl&&choices.includes(select.value)&&!controlBusy;
- for(const id of["ctl-kind","ctl-value","ctl-minus","ctl-plus","btn-apply"])$(id).disabled=!enabled;
+ for(const id of["ctl-kind","ctl-value","ctl-minus","ctl-plus"])$(id).disabled=!enabled;
  const kind=select.value;
  if(controlKind!==kind){controlKind=kind;$("ctl-value").value=status.target?.control===kind&&Number.isFinite(status.target.value)?fmt(status.target.value):""}
- $("ctl-value-label").textContent="New target · "+controlUnits[kind];$("ctl-value").step=kind==="speed"||kind==="incline"?"0.1":"1";
- $("ctl-state").textContent=controlBusy?"Waiting for device acknowledgement…":!dataFresh()?"Control unavailable: no fresh device data.":!enabled?"This device does not support target control.":"Not sent until you apply.";
+ $("ctl-value").step=kind==="speed"||kind==="incline"?"0.1":"1";
+ $("ctl-state").textContent=controlBusy?"Waiting for confirmation…":!dataFresh()?"Control unavailable: no recent data.":!enabled?"This device does not support target control.":"";
  const t=status.target;
- $("confirmed-target").textContent=t&&controlUnits[t.control]&&Number.isFinite(t.value)?"Confirmed target: "+fmt(t.value)+" "+controlUnits[t.control]+" ("+t.control+")":"";
+ $("confirmed-target").textContent=t&&controlUnits[t.control]&&Number.isFinite(t.value)?"Active target: "+fmt(t.value)+" "+controlUnits[t.control]:"";
 }
 function renderTraining(){
  const s=status,p=activeProfile,fresh=dataFresh(),sim=s.input?.source==="simulation"||s.input?.source==="simulated";
- $("training-device").textContent=s.deviceName||s.input?.paired?.name||"No fitness device";
- $("training-profile").textContent=p.name;if(renderedIcon!==p.icon){$("device-icon").innerHTML=p.icon;renderedIcon=p.icon}
+ $("training-device").textContent=s.deviceName||s.input?.paired?.name||"No device";
+ $("training-profile").textContent=p.name;
+ const isBike=!profileKey||profileKey==="bike";
+ $("hero-bike-img").hidden=!isBike;$("device-icon").hidden=isBike;
+ if(!isBike&&renderedIcon!==p.icon){$("device-icon").innerHTML=p.icon;renderedIcon=p.icon}
  $("training-state").textContent=sim?"Simulation":fresh?s.state||"Connected":"Unavailable";
  $("training-state").className="pill "+(sim?"warn":fresh?"ok":"bad");
  const warnings=[];
- if(sim)warnings.push("Simulation – not live device measurements.");
- if(!online)warnings.push("Browser connection lost. Measurements and control are unavailable.");
- else if(!fresh)warnings.push(s.input?.error||"Device disconnected or measurements are stale.");
+ if(sim)warnings.push("Simulation – measurements are not real.");
+ if(!online)warnings.push("Bridge connection lost. Measurements and control unavailable.");
+ else if(!fresh)warnings.push(s.input?.error||"Bike disconnected or no recent measurements.");
  if(!profiles[profileKey])warnings.push("Device profile unavailable; showing generic measurements.");
  $("training-alert").hidden=!warnings.length;$("training-alert").textContent=warnings.join(" ");
  renderMetrics(s.telemetry);renderControls();
 }
 function svgNode(tag,attrs){const node=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const[key,value]of Object.entries(attrs))node.setAttribute(key,value);return node}
+function chartWindow(now){
+ const stepMs=300000;
+ const startMs=history.length?history[0].time:hrHistory.length?hrHistory[0].time:now;
+ const elapsedMs=Math.max(0,now-startMs);
+ const windowMs=Math.max(stepMs,Math.ceil(elapsedMs/stepMs)*stepMs);
+ return{startMs,windowMs,windowMin:Math.round(windowMs/60000)};
+}
+function downsampleSeries(arr,maxPts){
+ if(arr.length<=maxPts)return arr;
+ const step=(arr.length-1)/(maxPts-1),out=[];
+ for(let i=0;i<maxPts-1;i++)out.push(arr[Math.round(i*step)]);
+ out.push(arr.at(-1));
+ return out;
+}
 function renderHistory(){
- const chart=$("history-chart"),p=activeProfile,now=Date.now(),width=Math.max(280,chart.clientWidth),height=160,left=52,right=width-8,top=14,bottom=124;
+ const chart=$("history-chart"),p=activeProfile,now=Date.now(),cw=chart.clientWidth,ch=chart.clientHeight,compact=cw>0&&cw<240,width=Math.max(compact?148:280,cw),height=Math.max(70,Math.round(ch)||112),left=compact?26:46,right=width-(compact?6:8),top=compact?7:10,bottom=height-(compact?17:26);
+ const{startMs,windowMs,windowMin}=chartWindow(now);
  chart.setAttribute("viewBox",`0 0 ${width} ${height}`);
- chart.setAttribute("aria-label",metricLabel(p.main)+" over the last five minutes, "+metricUnit(p.main));
+ chart.setAttribute("aria-label",metricLabel(p.main)+" over session window "+windowMin+" min, "+metricUnit(p.main));
  $("history-title").textContent=metricLabel(p.main)+" history";
- history=history.filter(point=>now-point.time<=300000);
- const points=history.filter(point=>Number.isFinite(point.value)||Number.isFinite(point.target)),values=points.flatMap(point=>[point.value,point.target]).filter(Number.isFinite);
- const max=Math.max(1,...values)*1.15,min=Math.min(0,...values),x=time=>left+(time-(now-300000))/300000*(right-left),y=value=>bottom-(value-min)/(max-min)*(bottom-top);
+ $("history-window").textContent="Session · "+windowMin+" min window";
+ const drawn=downsampleSeries(history,300);
+ const points=drawn.filter(point=>Number.isFinite(point.value)||Number.isFinite(point.target)),values=points.flatMap(point=>[point.value,point.target]).filter(Number.isFinite);
+ const max=Math.max(1,...values)*1.15,min=Math.min(0,...values),x=time=>left+(time-startMs)/windowMs*(right-left),y=value=>bottom-(value-min)/(max-min)*(bottom-top);
  const nodes=[];
- for(let i=0;i<3;i++){const v=min+(max-min)*i/2,yy=y(v);nodes.push(svgNode("path",{d:`M${left} ${yy}H${right}`,stroke:"#294458","stroke-dasharray":"3 5"}));const text=svgNode("text",{x:0,y:yy+4});text.textContent=fmt(v);nodes.push(text)}
- for(const[ratio,label]of[[0,"−5 min"],[.5,"−2.5 min"],[1,"Now"]]){const text=svgNode("text",{x:left+ratio*(right-left),y:151,"text-anchor":ratio===1?"end":ratio===0?"start":"middle"});text.textContent=label;nodes.push(text)}
+ for(let i=0;i<3;i++){const v=min+(max-min)*i/2,yy=y(v);nodes.push(svgNode("path",{d:`M${left} ${yy}H${right}`,stroke:"#294458","stroke-dasharray":"3 5"}));const text=svgNode("text",{x:0,y:yy+3});text.textContent=fmt(v);nodes.push(text)}
+ const halfMin=windowMin/2,halfLbl=(Number.isInteger(halfMin)?halfMin:halfMin.toFixed(1))+" min";
+ const xTicks=compact?[[0,"0m"],[1,windowMin+"m"]]:[[0,"0 min"],[.5,halfLbl],[1,windowMin+" min"]];
+ for(const[ratio,label]of xTicks){const text=svgNode("text",{x:left+ratio*(right-left),y:height-(compact?4:8),"text-anchor":ratio===1?"end":ratio===0?"start":"middle"});text.textContent=label;nodes.push(text)}
+ const gapLimit=Math.max(6000,windowMs/150);
  for(const key of["target","value"]){
   let path="",previous=null;
-  for(const point of history){const v=point[key];if(!Number.isFinite(v)){previous=null;continue}const connected=previous&&point.time-previous.time<6000;
+  for(const point of drawn){const v=point[key];if(!Number.isFinite(v)){previous=null;continue}const connected=previous&&point.time-previous.time<gapLimit;
    path+=(!connected?"M":key==="target"?"H":"L")+(key==="target"&&connected?x(point.time)+"V"+y(v):x(point.time)+" "+y(v));previous=point}
   if(path)nodes.push(svgNode("path",{d:path,class:key==="value"?"series":"target"}));
  }
  const latest=history.at(-1);if(latest&&Number.isFinite(latest.value))nodes.push(svgNode("circle",{cx:x(latest.time),cy:y(latest.value),r:3,fill:"var(--acc)"}));
  chart.replaceChildren(...nodes);$("history-target-legend").hidden=!history.some(point=>Number.isFinite(point.target));
- $("history-state").textContent=values.length?metricUnit(p.main)+" · observed samples only":"Waiting for measurements";
+ $("history-state").textContent=values.length?metricUnit(p.main)+" · live samples":"Waiting for measurements";
+ renderHrHistory();
+}
+function renderHrHistory(){
+ const chart=$("hr-history-chart");if(!chart)return;
+ const now=Date.now(),cw=chart.clientWidth,ch=chart.clientHeight,compact=cw>0&&cw<240,width=Math.max(compact?148:240,cw),height=Math.max(70,Math.round(ch)||112),left=compact?24:36,right=width-(compact?18:26),top=compact?6:8,bottom=height-(compact?17:26);
+ const{startMs,windowMs,windowMin}=chartWindow(now);
+ $("hr-history-window").textContent="Session · "+windowMin+" min window · Garmin zones";
+ const min=Math.max(60,HR_ZONES[0].min-13),max=HR_MAX+4,x=time=>left+(time-startMs)/windowMs*(right-left),y=v=>bottom-(Math.max(min,Math.min(max,v))-min)/(max-min)*(bottom-top);
+ chart.setAttribute("viewBox",`0 0 ${width} ${height}`);
+ const drawn=downsampleSeries(hrHistory,300);
+ const nodes=[];
+ const defs=svgNode("defs",{});
+ const grad=svgNode("linearGradient",{id:"hr-line-grad",gradientUnits:"userSpaceOnUse",x1:"0",y1:String(bottom),x2:"0",y2:String(top)});
+ const pct=v=>Math.max(0,Math.min(100,(v-min)/(max-min)*100)).toFixed(2)+"%";
+ const stops=[[min,"#64748b"],[HR_ZONES[0].min-0.1,"#64748b"]];
+ for(const z of HR_ZONES){stops.push([z.min,z.color],[z.max+0.9,z.color])}
+ stops.push([max,HR_ZONES[HR_ZONES.length-1].color]);
+ for(const[bpm,col]of stops)grad.append(svgNode("stop",{offset:pct(bpm),"stop-color":col}));
+ defs.append(grad);nodes.push(defs);
+ for(const zone of HR_ZONES){
+  const yTop=y(zone.max),yBot=y(zone.min),h=Math.max(1.5,yBot-yTop);
+  nodes.push(svgNode("rect",{x:left,y:yTop,width:Math.max(1,right-left),height:h,fill:zone.color,"fill-opacity":"0.14"}));
+  nodes.push(svgNode("line",{x1:left,y1:yTop,x2:right,y2:yTop,stroke:zone.color,"stroke-opacity":"0.28","stroke-width":"1"}));
+  const zl=svgNode("text",{x:right+(compact?3:4),y:yTop+h/2+3,fill:zone.color,"font-size":compact?"8":"9","font-weight":"700"});
+  zl.style.fill=zone.color;zl.textContent=zone.id;nodes.push(zl);
+ }
+ for(const tick of[HR_ZONES[0].min,HR_ZONES[2].min,HR_ZONES[4].min]){
+  const lbl=svgNode("text",{x:left-5,y:y(tick)+3,"text-anchor":"end"});
+  lbl.textContent=String(tick);nodes.push(lbl);
+ }
+ const halfMin=windowMin/2,halfLbl=(Number.isInteger(halfMin)?halfMin:halfMin.toFixed(1))+" min";
+ const xTicks=compact?[[0,"0m"],[1,windowMin+"m"]]:[[0,"0 min"],[.5,halfLbl],[1,windowMin+" min"]];
+ for(const[ratio,label]of xTicks){
+  const text=svgNode("text",{x:left+ratio*(right-left),y:height-(compact?4:8),"text-anchor":ratio===1?"end":ratio===0?"start":"middle"});
+  text.textContent=label;nodes.push(text);
+ }
+ let path="",previous=null;
+ const gapLimit=Math.max(6000,windowMs/150);
+ for(const point of drawn){
+  const v=point.value;if(!Number.isFinite(v)){previous=null;continue}
+  const connected=previous&&point.time-previous.time<gapLimit;
+  path+=(!connected?"M":"L")+x(point.time).toFixed(1)+" "+y(v).toFixed(1);
+  previous=point;
+ }
+ if(path)nodes.push(svgNode("path",{d:path,fill:"none",stroke:"url(#hr-line-grad)","stroke-width":"2.5","stroke-linejoin":"round","stroke-linecap":"round"}));
+ const latest=hrHistory.at(-1);
+ if(latest&&Number.isFinite(latest.value)){
+  const z=hrZoneFor(latest.value);
+  nodes.push(svgNode("circle",{cx:x(latest.time),cy:y(latest.value),r:3.5,fill:z?z.color:"#3b82f6",stroke:"#fff","stroke-width":"1.2"}));
+  $("hr-history-state").textContent=Math.round(latest.value)+" bpm · "+(z&&z.index>=0?z.id+" "+z.name:"< Z1");
+ }else{
+  $("hr-history-state").textContent="Waiting for measurements";
+ }
+ chart.replaceChildren(...nodes);
 }
 function renderStatus(s){
- status=s;online=true;lastStatus=Date.now();$("conn").textContent="Browser ↔ Bridge online";$("conn").className="pill ok";
+ status=s;online=true;lastStatus=Date.now();
+ const conn=$("conn");conn.textContent="";conn.className="conn-dot ok";conn.title="Browser ↔ Bridge online";conn.setAttribute("aria-label","Browser ↔ Bridge online");
+ renderDeviceBadges(s);
  profileKey=effectiveProfile(s);activeProfile=profiles[profileKey]||genericProfile;
  $("dash").style.setProperty("--acc",activeProfile.color);
  const key=[profileKey,s.input?.source,s.input?.paired?.address,s.deviceName].join("|");
- if(sourceKey!==key){history=[];lastHistory=0;sourceKey=key;controlKind="";$("ctl-result").textContent=""}
- if(Date.now()-lastHistory>=1000){const fresh=dataFresh(),value=fresh?s.telemetry?.[activeProfile.main]:null,t=s.target;history.push({time:Date.now(),value:Number.isFinite(value)?value:null,target:fresh&&t?.control===activeProfile.main&&controlUnits[t.control]===metricUnit(activeProfile.main)&&Number.isFinite(t.value)?t.value:null});lastHistory=Date.now();history=history.slice(-301)}
+ if(sourceKey!==key){history=[];hrHistory=[];hrSum=0;hrCount=0;lastHistory=0;sourceKey=key;controlKind="";$("ctl-result").textContent=""}
+ if(Date.now()-lastHistory>=1000){const now=Date.now(),fresh=dataFresh(),value=fresh?s.telemetry?.[activeProfile.main]:null,hr=fresh?s.telemetry?.heartRate:null,t=s.target;if(Number.isFinite(hr)&&hr>0){hrSum+=hr;hrCount++}history.push({time:now,value:Number.isFinite(value)?value:null,target:fresh&&t?.control===activeProfile.main&&controlUnits[t.control]===metricUnit(activeProfile.main)&&Number.isFinite(t.value)?t.value:null});hrHistory.push({time:now,value:Number.isFinite(hr)&&hr>0?hr:null});lastHistory=now;if(history.length>14400)history=history.slice(-14400);if(hrHistory.length>14400)hrHistory=hrHistory.slice(-14400)}
  renderTraining();renderHistory();
  const i=s.input||{},items=[];
  if(i.error)items.push(pill(i.error,"bad"));
@@ -291,8 +537,10 @@ function renderStatus(s){
  $("input-summary").textContent=[i.source,i.profile,i.protocol].filter(Boolean).join(" · ");
  $("btn-change-device").textContent=i.paired?"Change device":"Add device";
  const f=s.ftmsOutput||{},a=s.antOutput||{},op=s.outputProtocol||"ble-ftms",out=op==="ant-fec"?a:f;
- $("output-state").textContent=op==="off"?"Off":out.error||((op==="ant-fec"?a.open:f.enabled)?"Active":"Inactive");
- $("output-state").className="pill "+(out.error?"bad":op!=="off"&&(op==="ant-fec"?a.open:f.enabled)?"ok":"");
+ const anyErr=op==="both"?(a.error||""):(out.error||"");
+ const anyOn=op==="both"?(f.enabled||a.open):op==="ant-fec"?a.open:f.enabled;
+ $("output-state").textContent=op==="off"?"Off":anyErr||(anyOn?"Active":"Inactive");
+ $("output-state").className="pill "+(anyErr?"bad":op!=="off"&&anyOn?"ok":"");
  const n=s.network||{};fill($("s-net"),[pill(n.mode||"unknown"),pill(n.ssid||"–"),pill(n.ip||"–"),pill(n.hostname||"")]);
  const p=i.paired;fact("p-name",p?el("b",p.name||"(no name)"):"none – scan and pair a device",!p);fact("p-address",p?p.address+" ("+p.addressType+")":"–",!p);fact("p-adapter",p?p.adapter:"–",!p);
  fill($("paired-advertised"),p&&(p.advertisedServices||[]).length?p.advertisedServices.map(uuid=>{const b=pill((p.advertisedServiceNames||{})[uuid]||uuidLabel(uuid),"sensor");b.title=fullUuid(uuid);return b}):[pill("none reported","pending")]);
@@ -318,10 +566,10 @@ function renderConfig(c){
  configLoaded=true;
  if(!dirty.has("output")){
  $("c-ftmsName").value=c.ftmsName||"";
- const fec=$("c-outputProtocol").querySelector('option[value="ant-fec"]');fec.disabled=!c.antAvailable;configuredOutput=c.outputProtocol||"ble-ftms";if(!outputDirty)$("c-outputProtocol").value=configuredOutput;
- fec.hidden=!c.antAvailable;antAvailable=!!c.antAvailable;configuredFtmsServices=c.ftmsOutputServices||0;serviceMasks={ftms:configuredFtmsServices,ant:c.antOutputServices||0};renderServiceControls();
- $("c-outputHint").textContent=c.antAvailable?"ANT+ FE-C needs an ANT+ USB stick (e.g. COOSPO) on the board's USB-OTG port.":"ANT+ FE-C is not available on this hardware.";
- $("c-outputHint").hidden=$("c-outputProtocol").value!=="ant-fec";
+ const fec=$("c-outputProtocol").querySelector('option[value="ant-fec"]'),both=$("c-outputProtocol").querySelector('option[value="both"]');
+ fec.disabled=!c.antAvailable;both.disabled=!c.antAvailable;configuredOutput=c.outputProtocol||"ble-ftms";if(!outputDirty)$("c-outputProtocol").value=configuredOutput;
+ fec.hidden=!c.antAvailable;both.hidden=!c.antAvailable;antAvailable=!!c.antAvailable;configuredFtmsServices=c.ftmsOutputServices||0;serviceMasks={ftms:configuredFtmsServices,ant:c.antOutputServices||0};renderServiceControls();
+ updateOutputHint();
  $("c-ftmsOutputProfile").value=c.ftmsOutputProfile||"auto";renderBridge();
  }
  cfgHttps=c.https!==false;cfgSsid=c.wifiSsid||"";cfgRestartPending=!!c.networkRestartPending;
@@ -335,7 +583,7 @@ function renderConfig(c){
 $("btn-scan").onclick=()=>run("scan",{seconds:30},true);$("btn-scan-stop").onclick=()=>run("scan",{action:"stop"},true);
 $("btn-change-device").onclick=()=>{$("device-search").open=true;$("btn-scan").focus()};
 $("btn-connect").onclick=()=>run("connect");$("btn-disconnect").onclick=()=>run("disconnect");$("btn-sim").onclick=()=>{if(confirm("Replace the real device with simulation?"))run("simulate")};
-$("c-outputProtocol").onchange=()=>{outputDirty=$("c-outputProtocol").value!==configuredOutput;$("c-outputHint").hidden=$("c-outputProtocol").value!=="ant-fec";renderBridge();renderServiceControls()};
+$("c-outputProtocol").onchange=()=>{outputDirty=$("c-outputProtocol").value!==configuredOutput;updateOutputHint();renderBridge();renderServiceControls()};
 for(const[id,scope]of[["card-bridge","output"],["network-settings","system"],["advanced","system"]])for(const event of["input","change"])$(id).addEventListener(event,e=>{if(e.target.matches("input,select"))markDirty(scope)});
 $("btn-discard-output").onclick=()=>{dirty.delete("output");outputDirty=false;loadConfig()};
 async function saveConfig(scope,body,quiet){
@@ -348,13 +596,15 @@ async function saveConfig(scope,body,quiet){
 $("btn-output").onclick=()=>{const body={outputProtocol:$("c-outputProtocol").value,ftmsName:$("c-ftmsName").value,ftmsOutputProfile:$("c-ftmsOutputProfile").value,ftmsOutputServices:serviceMasks.ftms};if(antAvailable)body.antOutputServices=serviceMasks.ant;saveConfig("output",body)};
 $("btn-unpair").onclick=()=>{if(confirm("Forget the paired device?"))run("unpair")};
 $("ctl-kind").onchange=()=>renderControls();
-for(const[id,sign]of[["ctl-minus",-1],["ctl-plus",1]])$(id).onclick=()=>{const field=$("ctl-value"),value=Number(field.value);if(!field.value||!Number.isFinite(value)){toast("enter a number",false);return}field.value=String(Math.round((value+sign*Number(field.step))*10)/10)};
-$("btn-apply").onclick=async()=>{const v=parseFloat($("ctl-value").value),kind=$("ctl-kind").value;if(!Number.isFinite(v)){toast("enter a number",false);return}
+async function applyTarget(v){const kind=$("ctl-kind").value;if(!Number.isFinite(v)){toast("enter a number",false);return}
  if(controlBusy||!dataFresh()||!status.canControl||!(status.controls||[]).includes(kind)){toast("control unavailable",false);return}
  if(kind==="speed"&&!confirm("Set speed to "+v+" km/h?"))return;
  const commandSource=sourceKey;controlBusy=true;$("ctl-result").textContent="";renderControls();
  try{const r=await run("control",{control:kind,value:v},true);if(commandSource===sourceKey){$("ctl-result").textContent=r?r.message:"Request failed; target not confirmed.";$("ctl-result").className="small "+(r?.ok?"ok":"bad")}}
- finally{controlBusy=false;renderControls()}};
+ finally{controlBusy=false;renderControls()}}
+for(const[id,sign]of[["ctl-minus",-1],["ctl-plus",1]])$(id).onclick=()=>{const field=$("ctl-value"),kind=$("ctl-kind").value,base=field.value!==""?Number(field.value):status.target?.control===kind&&Number.isFinite(status.target.value)?status.target.value:NaN;if(!Number.isFinite(base)){toast("enter a number",false);return}const next=Math.round((base+sign*Number(field.step))*10)/10;field.value=String(next);applyTarget(next)};
+$("ctl-value").onchange=()=>{const v=parseFloat($("ctl-value").value);if(Number.isFinite(v))applyTarget(v)};
+$("ctl-value").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();const v=parseFloat($("ctl-value").value);if(Number.isFinite(v))applyTarget(v);else toast("enter a number",false)}};
 $("btn-save").onclick=async()=>{if(configSaving)return;const b={simulatedTrainer:$("c-simulatedTrainer").checked,wifiSsid:$("c-wifiSsid").value};
  b.https=$("c-https").checked;
  if($("c-wifiPassword").value)b.wifiPassword=$("c-wifiPassword").value;if($("c-apPassword").value)b.apPassword=$("c-apPassword").value;
@@ -526,21 +776,37 @@ $("btn-debug-download").onclick=async()=>{
  }catch(e){$("debug-state").textContent="Download failed: "+e.message}
 };
 // #endif
-function connectWs(){const ws=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws");
+let ws=null,wsRetryTimer=0;
+function fetchStatusOnce(){fetch("/api/status",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(s=>{if(s.type)renderStatus(s)}).catch(()=>{})}
+function ensureWsAlive(){
+ if(!ws||ws.readyState===WebSocket.CLOSED||(ws.readyState===WebSocket.OPEN&&lastStatus>0&&Date.now()-lastStatus>6000)){
+  fetchStatusOnce();connectWs();
+ }
+}
+function connectWs(){
+ clearTimeout(wsRetryTimer);
+ if(ws){const old=ws;ws=null;old.onclose=null;old.onmessage=null;old.onerror=null;try{old.close()}catch(e){}}
+ const sock=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws");
+ ws=sock;
+ sock.onopen=()=>{
+  if(ws!==sock)return;
+  if(!lastStatus||Date.now()-lastStatus>5000)fetchStatusOnce();
 // #ifdef DEBUG_WEB
- ws.onopen=()=>{if(debugVisible())loadDebug()};
+  if(debugVisible())loadDebug();
 // #endif
- ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){toast("Invalid message from bridge",false);return}if(m.type==="status")renderStatus(m);else if(m.type==="scan")renderScan(m);else if(m.type==="config")renderConfig(m);else if(m.type==="result"&&m.done)finish(m);else if(m.type==="wifi-scan"&&!m.scanning&&$("btn-wifi-scan").getAttribute("aria-busy")==="true")wifiPushed=m;
+ };
+ sock.onerror=()=>{if(ws===sock){try{sock.close()}catch(e){}}};
+ sock.onmessage=e=>{if(ws!==sock)return;let m;try{m=JSON.parse(e.data)}catch(x){toast("Invalid message from bridge",false);return}if(m.type==="status")renderStatus(m);else if(m.type==="scan")renderScan(m);else if(m.type==="config")renderConfig(m);else if(m.type==="result"&&m.done)finish(m);else if(m.type==="wifi-scan"&&!m.scanning&&$("btn-wifi-scan").getAttribute("aria-busy")==="true")wifiPushed=m;
 // #ifdef DEBUG_WEB
   if(m.type==="debug")renderDebug(m);
 // #endif
  };
- ws.onclose=()=>{online=false;$("conn").textContent="Browser ↔ Bridge offline";$("conn").className="pill bad";history.push({time:Date.now(),value:null,target:null});renderTraining();renderHistory();setTimeout(connectWs,2000)}}
+ sock.onclose=()=>{if(ws!==sock)return;ws=null;online=false;const conn=$("conn");conn.textContent="Offline";conn.className="pill bad conn-dot";conn.title="Browser ↔ Bridge offline";conn.setAttribute("aria-label","Browser ↔ Bridge offline");renderDeviceBadges({devices:{bike:"disconnected",watch:"disconnected",hrm:"disconnected",app:"disconnected"}});const now=Date.now();history.push({time:now,value:null,target:null});hrHistory.push({time:now,value:null});renderTraining();renderHistory();clearTimeout(wsRetryTimer);wsRetryTimer=setTimeout(connectWs,1500)}}
 fetch("/api/status").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(s=>{if(s.type)renderStatus(s)}).catch(e=>toast("Status unavailable: "+e.message,false));
 fetch("/api/scan/results").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(s=>{if(s.devices)renderScan(s)}).catch(e=>toast("Device scan unavailable: "+e.message,false));
 loadConfig();
-new ResizeObserver(()=>renderHistory()).observe($("history-chart"));
-setInterval(()=>{if(!dataFresh()){renderTraining();if(history.length&&history.at(-1).value!==null)history.push({time:Date.now(),value:null,target:null})}renderHistory()},1000);
+const histObs=new ResizeObserver(()=>renderHistory());histObs.observe($("history-chart"));histObs.observe($("hr-history-chart"));
+setInterval(()=>{if(document.visibilityState==="visible")ensureWsAlive();if(!dataFresh()){renderTraining();const now=Date.now();if(history.length&&history.at(-1).value!==null)history.push({time:now,value:null,target:null});if(hrHistory.length&&hrHistory.at(-1).value!==null)hrHistory.push({time:now,value:null})}renderHistory()},1000);
 connectWs();
 </script>
 </body>

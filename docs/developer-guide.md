@@ -1,5 +1,17 @@
 # ESP32 Smart Fitness Bridge
 
+> [!NOTE]
+> **Fork Notice (`domyos-tb900`):** This document is the upstream reference guide
+> from [`hubwerk/smartfitness-bridge`](https://github.com/hubwerk/smartfitness-bridge).
+> This fork adds: (1) simultaneous dual output (`OutputProtocol::Both`, `"both"`)
+> running BLE FTMS/CPS/CSC and ANT+ FE-C concurrently, (2) Apple iOS 13+
+> compatible TLS certificates (`< 825` days) with `POST /api/tls-cert` and plain
+> HTTP port 80 `GET /ca.crt`, and (3) hardware-verified **Domyos Training Bike 900**
+> support (2-byte `0x04` 32-level control, calibrated emulated ERG/grade,
+> hands-free idle auto-sleep, and active cycling calories). See
+> [`README.md`](../README.md) and [`docs/domyos-tb900-guide.md`](domyos-tb900-guide.md)
+> for fork-specific details.
+
 [![CI](https://github.com/hubwerk/smartfitness-bridge/actions/workflows/ci.yml/badge.svg)](https://github.com/hubwerk/smartfitness-bridge/actions/workflows/ci.yml)
 
 Firmware for ESP32-S3 boards that reads fitness equipment over BLE and forwards

@@ -91,9 +91,9 @@ void BridgeController::applyConfig() {
     ant_.setProfileOverride(config.ftmsOutputProfile);
     ftms_.setServices(config.ftmsOutputServices);
     ant_.setServices(config.antOutputServices);
-    // Exactly one output protocol is active; ANT+ FE-C needs an ANT radio.
-    ftms_.setEnabled(config.outputProtocol == OutputProtocol::BleFtms);
-    ant_.setEnabled(config.outputProtocol == OutputProtocol::AntFec && ant_.available());
+    // Enable BLE FTMS, ANT+ FE-C, or both simultaneously; ANT+ needs an ANT radio.
+    ftms_.setEnabled(outputUsesBle(config.outputProtocol));
+    ant_.setEnabled(outputUsesAnt(config.outputProtocol) && ant_.available());
 #ifdef ARDUINO
     if (!outputProtocolLogged_ || lastOutputProtocol_ != config.outputProtocol) {
         DBG_SERIAL.printf("[BridgeCore] output protocol: %s\n", outputProtocolName(config.outputProtocol));
@@ -169,7 +169,7 @@ std::string BridgeController::status() const {
     text += std::string(" input-profile=") + machineProfileName(bridge_.trainerState().profile) +
             " output-profile=" + machineProfileName(ftms_.profile()) +
             " ftms-profile=" + ftmsOutputProfileName(config_.config().ftmsOutputProfile);
-    if (config_.config().outputProtocol == OutputProtocol::AntFec)
+    if (outputUsesAnt(config_.config().outputProtocol))
         text += std::string(" ant(link=") + AntOutput::linkName(ant_.link()) +
                 ",device=" + std::to_string(ant_.deviceNumber()) + ",display=" + std::to_string(ant_.displaySeen()) +
                 ",control=" + std::to_string(ant_.controlActive()) + ")";
@@ -419,8 +419,8 @@ CommandResult BridgeController::stageSetting(const Command& command, BridgeConfi
         }
         case CommandType::OutputProtocol: {
             OutputProtocol protocol;
-            if (!parseOutputProtocol(command.text, protocol)) return fail("output must be off, ble-ftms or ant-fec");
-            if (protocol == OutputProtocol::AntFec && !ant_.available())
+            if (!parseOutputProtocol(command.text, protocol)) return fail("output must be off, ble-ftms, ant-fec or both");
+            if (outputUsesAnt(protocol) && !ant_.available())
                 return fail("ANT+ FE-C needs an ANT+ USB stick (web variant, USB-OTG port)");
             config.outputProtocol = protocol;
             applyRuntime = true;

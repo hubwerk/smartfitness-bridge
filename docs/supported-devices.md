@@ -1,5 +1,15 @@
 # Supported input devices
 
+> [!NOTE]
+> **Fork Notice (`domyos-tb900`):** This catalogue is the upstream reference list
+> from [`hubwerk/smartfitness-bridge`](https://github.com/hubwerk/smartfitness-bridge).
+> In addition to the upstream protocols below, this fork adds **hardware-verified
+> Domyos Training Bike 900** (`8806819`, FW `2.5.0`, 32-level 2-byte `0x04` FTMS
+> control, calibrated emulated ERG/grade, hands-free idle auto-sleep, and active
+> cycling calories), simultaneous `both` BLE + ANT+ output, and `< 825`-day iOS
+> HTTPS (`POST /api/tls-cert` & `GET /ca.crt`). See [`README.md`](../README.md)
+> and [`docs/domyos-tb900-guide.md`](domyos-tb900-guide.md).
+
 **Not verified on hardware.** “Supported” means a matcher and decoder exist,
 not certification that a particular model/firmware works. Host vectors exercise
 the protocol layouts; vendor vectors are synthetic samples based on upstream

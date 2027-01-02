@@ -1466,6 +1466,160 @@ void testProfileControlsAndFeatures() {
     assert(row.machine & ftms::kFeatureCadence);
 }
 
+void testDomyosFtmsBike() {
+    using Source = protocols::FtmsSource;
+    assert((ftms::encodeSetTargetResistanceUint8(10) == Bytes{0x04, 0x0A}));
+    assert((ftms::encodeSetTargetResistanceUint8(32) == Bytes{0x04, 0x20}));
+    assert((ftms::encodeSetTargetResistanceUint8(-5) == Bytes{0x04, 0x00}));
+    assert((ftms::encodeSetTargetResistanceUint8(300) == Bytes{0x04, 0xFF}));
+
+    Source source;
+    ble::Advertisement adv;
+    adv.name = "Domyos-Bike-XXXX";
+    // No ftmsServiceData — detection must still fire.
+    source.onAdvertisement(adv, 10);
+    assert(source.isDomyosBike());
+
+    const Bytes feature{0x87, 0x56, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00};
+    const Bytes range{0x01, 0x00, 0x20, 0x00, 0x01, 0x00};
+    source.onRead(Source::ReadFeature, feature.data(), feature.size());
+    source.onRead(Source::ReadResistanceRange, range.data(), range.size());
+    assert(source.resistanceRange().valid);
+    assert(std::fabs(source.resistanceRange().minimum - 1.0F) < 0.001F);
+    assert(std::fabs(source.resistanceRange().maximum - 32.0F) < 0.001F);
+    assert(std::fabs(source.resistanceRange().increment - 1.0F) < 0.001F);
+
+    const auto plan = source.plan();
+    const auto bikeIdx = ftmsSubscription(plan, ftms::kIndoorBikeDataUuid);
+    const auto cpIdx = ftmsSubscription(plan, ftms::kControlPointUuid);
+    assert(source.onConnected((1U << bikeIdx) | (1U << cpIdx), 20));
+    ble::GattWrite write;
+    assert(source.takeWrite(write) && write.payload() == ftms::encodeRequestControl());
+
+    const Bytes granted{0x80, 0x00, 0x01};
+    source.onNotify(cpIdx, granted.data(), granted.size(), 30);
+    assert(source.controlState() == Source::ControlState::Granted);
+    assert(source.takeWrite(write) && write.payload() == ftms::encodeStartOrResume());
+    const Bytes started{0x80, 0x07, 0x01};
+    source.onNotify(cpIdx, started.data(), started.size(), 40);
+
+    const auto caps = source.capabilities();
+    assert(caps.supports(Control::Resistance));
+    assert(caps.supports(Control::Power));
+    assert(caps.supports(Control::Incline));
+
+    // Direct resistance -> 2-byte UINT8 levels 1..32.
+    assert(source.control({Control::Resistance, 0.0F}, 100));
+    assert(source.takeWrite(write) && (write.payload() == Bytes{0x04, 0x01}));
+    assert(source.control({Control::Resistance, 50.0F}, 200));
+    assert(source.takeWrite(write) && (write.payload() == Bytes{0x04, 0x11}));
+    assert(source.control({Control::Resistance, 100.0F}, 300));
+    assert(source.takeWrite(write) && (write.payload() == Bytes{0x04, 0x20}));
+
+    // Feed 85 rpm, level 11 via Indoor Bike Data.
+    auto sendBike = [&](std::uint16_t rpm, std::int16_t resLv, std::uint32_t ts) {
+        ftms::IndoorBikeData bike;
+        bike.instantaneousSpeed = 2500;
+        bike.instantaneousCadence = static_cast<std::uint16_t>(rpm * 2);
+        bike.resistanceLevel = resLv;
+        bike.instantaneousPower = 150;
+        const auto frame = ftms::encodeIndoorBikeData(bike);
+        source.onNotify(bikeIdx, frame.data(), frame.size(), ts);
+    };
+
+    sendBike(85, 11, 1000);
+    assert(source.control({Control::Power, 150.0F}, 2000));
+    assert(source.takeWrite(write) && (write.payload() == Bytes{0x04, 0x0B}));
+    assert(source.control({Control::Power, 200.0F}, 4000));
+    assert(source.takeWrite(write) && (write.payload() == Bytes{0x04, 0x0E}));
+
+    // Deadband: target 150 W at level 11, 85 rpm (~152.6 W, error < 9 W) -> no write.
+    assert(source.control({Control::Power, 150.0F}, 6000));
+    assert(source.takeWrite(write) && (write.payload() == Bytes{0x04, 0x0B}));
+    sendBike(85, 11, 7000);
+    source.tick(9500);
+    assert(!source.takeWrite(write));
+
+    // Debounce + slew-limit (+2 max) + rate-limit.
+    sendBike(85, 2, 10000);
+    source.tick(10500);
+    assert(!source.takeWrite(write));  // debounce started at 10500
+    source.tick(12000);
+    assert(!source.takeWrite(write));  // < 2000 ms elapsed
+    source.tick(12600);
+    assert(source.takeWrite(write) && (write.payload() == Bytes{0x04, 0x04}));  // 2 -> 4 (+2 max)
+
+    // Rate-limit: even if bike reports level 4 and 2000 ms debounce passes early, pacing holds.
+    sendBike(85, 4, 13000);
+    source.tick(13100);
+    assert(!source.takeWrite(write));
+    source.tick(15200);
+    assert(source.takeWrite(write) && (write.payload() == Bytes{0x04, 0x06}));  // 4 -> 6 (+2 max)
+
+    // Anti-spiral: cadence < 50 rpm blocks level increase, allows decrease.
+    sendBike(40, 2, 16000);
+    source.tick(16000);
+    source.tick(19000);
+    assert(!source.takeWrite(write));  // increase blocked at 40 rpm
+
+    assert(source.control({Control::Power, 50.0F}, 20000));
+    assert(source.takeWrite(write));
+    sendBike(40, 20, 21000);
+    source.tick(21000);
+    source.tick(23500);
+    assert(source.takeWrite(write) && (write.payload() == Bytes{0x04, 0x12}));  // 20 -> 18 decrease allowed
+
+    // Emulated incline (base 8 + 1.5 * grade) with pacing.
+    assert(source.control({Control::Incline, 0.0F}, 26000));
+    assert(source.takeWrite(write) && (write.payload() == Bytes{0x04, 0x08}));
+    assert(source.control({Control::Incline, 4.0F}, 28000));
+    assert(source.takeWrite(write) && (write.payload() == Bytes{0x04, 0x0E}));
+    assert(source.control({Control::Incline, -4.0F}, 28500));
+    assert(!source.takeWrite(write));  // paced
+    source.tick(29600);
+    assert(source.takeWrite(write) && (write.payload() == Bytes{0x04, 0x02}));
+
+    // 0x05 CONTROL_NOT_PERMITTED automatic recovery: 00 -> 07 -> resend 04 <level>.
+    const Bytes revoked{0x80, 0x04, 0x05};
+    source.onNotify(cpIdx, revoked.data(), revoked.size(), 30000);
+    assert(source.controlState() == Source::ControlState::Granted);
+    assert(source.isRecoveringControl());
+    source.tick(31000);
+    assert(!source.takeWrite(write));  // still in 1500 ms backoff
+    source.tick(31600);
+    assert(source.takeWrite(write) && write.payload() == ftms::encodeRequestControl());
+    source.onNotify(cpIdx, granted.data(), granted.size(), 31700);
+    assert(source.takeWrite(write) && write.payload() == ftms::encodeStartOrResume());
+    source.onNotify(cpIdx, started.data(), started.size(), 31800);
+    assert(!source.isRecoveringControl());
+    assert(source.takeWrite(write) && (write.payload() == Bytes{0x04, 0x02}));
+
+    // Real power-based calories (1 kJ ≈ 1 kcal) override bogus console totalEnergy.
+    source.reset();
+    assert(source.onConnected((1U << bikeIdx) | (1U << cpIdx), 40000));
+    auto sendEnergyBike = [&](std::uint16_t watts, std::uint16_t elapsedS, std::uint32_t ts) {
+        ftms::IndoorBikeData bike;
+        bike.instantaneousSpeed = 2800;
+        bike.instantaneousCadence = 170;
+        bike.instantaneousPower = static_cast<std::int16_t>(watts);
+        bike.totalEnergy = 99;  // bogus console value must be ignored
+        bike.energyPerHour = 850;
+        bike.energyPerMinute = 14;
+        bike.elapsedTime = elapsedS;
+        const auto frame = ftms::encodeIndoorBikeData(bike);
+        source.onNotify(bikeIdx, frame.data(), frame.size(), ts);
+    };
+    sendEnergyBike(200, 10, 40000);
+    for (std::uint32_t s = 1; s <= 10; ++s) {
+        sendEnergyBike(200, static_cast<std::uint16_t>(10 + s), 40000 + s * 1000);
+    }
+    assert(source.sample().totalEnergy.valid);
+    assert(std::fabs(source.sample().totalEnergy.value - 2.0F) < 0.01F);
+    assert(!source.sample().energyPerHour.valid);
+    assert(!source.sample().energyPerMinute.valid);
+    assert(!source.sample().metabolicEquivalent.valid);
+}
+
 }  // namespace
 
 void runFtmsTests() {
@@ -1481,6 +1635,7 @@ void runFtmsTests() {
     testMoreDataSplitting();
     testNativeProfileOutput();
     testProfileControlsAndFeatures();
+    testDomyosFtmsBike();
     testTreadmillCodec();
     testTreadmillOutput();
     testRampAngleOnlyInclination();

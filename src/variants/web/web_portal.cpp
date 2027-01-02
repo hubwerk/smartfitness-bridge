@@ -332,6 +332,69 @@ struct WebPortal::Impl {
         return httpd_resp_send(request, reinterpret_cast<const char*>(kIndexHtmlGz), sizeof(kIndexHtmlGz));
     }
 
+    static esp_err_t serveIcon(httpd_req_t* request) {
+        httpd_resp_set_type(request, "image/png");
+        httpd_resp_set_hdr(request, "Cache-Control", "public, max-age=86400");
+        return httpd_resp_send(request, reinterpret_cast<const char*>(kAppIconPng), sizeof(kAppIconPng));
+    }
+
+    static esp_err_t serveManifest(httpd_req_t* request) {
+        static const char kManifest[] =
+            "{\"name\":\"Domyos TB900\","
+            "\"short_name\":\"TB900\","
+            "\"start_url\":\"/\","
+            "\"display\":\"standalone\","
+            "\"background_color\":\"#07111d\","
+            "\"theme_color\":\"#07111d\","
+            "\"icons\":[{\"src\":\"/icon-180.png\",\"sizes\":\"180x180\",\"type\":\"image/png\",\"purpose\":\"any\"}]}";
+        httpd_resp_set_type(request, "application/manifest+json");
+        httpd_resp_set_hdr(request, "Cache-Control", "no-cache");
+        return httpd_resp_send(request, kManifest, sizeof(kManifest) - 1);
+    }
+
+    static esp_err_t serveCaCert(httpd_req_t* request) {
+        std::string caPem;
+        if (!web::loadTlsCaCert(caPem)) return reject(request, 404, "{\"error\":\"no certificate stored\"}");
+        httpd_resp_set_type(request, "application/x-x509-ca-cert");
+        httpd_resp_set_hdr(request, "Content-Disposition", "attachment; filename=\"Domyos-TB900-CA.crt\"");
+        httpd_resp_set_hdr(request, "Cache-Control", "no-store");
+        return httpd_resp_send(request, caPem.c_str(), caPem.size());
+    }
+
+    static esp_err_t tlsCertUpload(httpd_req_t* request) {
+        std::string contentType;
+        std::string origin;
+        header(request, "Content-Type", contentType);
+        const bool hasOrigin = header(request, "Origin", origin);
+        const int policy = web::postRequestStatus(contentType, hasOrigin, origin, staIp(), apIp(),
+                                                  hasHeader(request, "Transfer-Encoding"), secureWeb);
+        if (policy != 200) {
+            return reject(request, policy, policy == 415 ? "{\"error\":\"Content-Type must be application/json\"}" :
+                policy == 403 ? "{\"error\":\"foreign origin\"}" : "{\"error\":\"chunked bodies not supported\"}");
+        }
+        constexpr std::size_t kMaxTlsBody = 8192;
+        const std::size_t total = request->content_len;
+        if (total == 0 || total > kMaxTlsBody)
+            return reject(request, 413, "{\"error\":\"TLS payload must be 1..8192 bytes\"}");
+        std::string body;
+        if (readBody(request, body) != 200) {
+            sendJson(request, 400, "{\"error\":\"incomplete or invalid body\"}");
+            return ESP_FAIL;
+        }
+        JsonDocument document;
+        if (deserializeJson(document, body) || !document["cert"].is<const char*>() ||
+            !document["key"].is<const char*>()) {
+            return sendJson(request, 400, "{\"error\":\"expected {\\\"cert\\\":...,\\\"key\\\":...,\\\"ca\\\":...}\"}");
+        }
+        const std::string cert = document["cert"].as<const char*>();
+        const std::string key = document["key"].as<const char*>();
+        const std::string ca = document["ca"].is<const char*>() ? document["ca"].as<const char*>() : "";
+        std::string error;
+        if (!web::storeTlsIdentity(cert, key, ca, error))
+            return sendJson(request, 400, errorJson(error));
+        return sendJson(request, 200, "{\"ok\":true,\"message\":\"TLS certificate stored; restart to apply\"}");
+    }
+
     static esp_err_t apiGet(httpd_req_t* request) {
         ApiExchange& api = of(request).portal.api_;
         const std::string path = pathOf(request);
@@ -357,6 +420,7 @@ struct WebPortal::Impl {
         WebPortal& portal = of(request).portal;
         const std::string name = pathOf(request).substr(std::strlen("/api/"));
         if (name == "firmware/upload") return firmwareUpload(request, portal.firmware_);
+        if (name == "tls-cert") return tlsCertUpload(request);
         bool known = false;
         for (const char* endpoint : kPostEndpoints) known = known || name == endpoint;
         if (!known) return reject(request, 404, "{\"error\":\"not found\"}");
@@ -506,6 +570,9 @@ struct WebPortal::Impl {
     void registerHandlers() {
         const httpd_uri_t handlers[] = {
             {"/", HTTP_GET, index, this, false, false, nullptr},
+            {"/icon-180.png", HTTP_GET, serveIcon, this, false, false, nullptr},
+            {"/manifest.webmanifest", HTTP_GET, serveManifest, this, false, false, nullptr},
+            {"/ca.crt", HTTP_GET, serveCaCert, this, false, false, nullptr},
             {"/ws", HTTP_GET, socket, this, true, false, nullptr},
             {"/api/*", HTTP_GET, apiGet, this, false, false, nullptr},
             {"/api/*", HTTP_POST, apiPost, this, false, false, nullptr},
@@ -528,6 +595,7 @@ struct WebPortal::Impl {
         config.port_secure = kHttpsPort;
         config.httpd.ctrl_port = kHttpsCtrlPort;
         config.httpd.max_open_sockets = kMaxHttpsSockets;
+        config.httpd.max_uri_handlers = 14;
         config.httpd.lru_purge_enable = true;
         config.httpd.uri_match_fn = httpd_uri_match_wildcard;
         if (httpd_ssl_start(&server, &config) != ESP_OK) {
@@ -543,13 +611,17 @@ struct WebPortal::Impl {
         config.server_port = kHttpPort;
         config.ctrl_port = kHttpCtrlPort;
         config.max_open_sockets = kMaxRedirectSockets;
+        config.max_uri_handlers = 8;
         config.lru_purge_enable = true;
         config.uri_match_fn = httpd_uri_match_wildcard;
         if (httpd_start(&redirect, &config) != ESP_OK) {
             redirect = nullptr;
             return false;
         }
+        // Serve /ca.crt over plain HTTP before the catch-all HTTPS redirect so iPhones
+        // can download and trust the local CA before visiting https://smartfitness.local/.
         const httpd_uri_t handlers[] = {
+            {"/ca.crt", HTTP_GET, serveCaCert, this, false, false, nullptr},
             {"/*", HTTP_GET, redirectToHttps, this, false, false, nullptr},
             {"/*", HTTP_HEAD, redirectToHttps, this, false, false, nullptr},
         };
@@ -563,7 +635,7 @@ struct WebPortal::Impl {
         config.server_port = kHttpPort;
         config.ctrl_port = kHttpCtrlPort;
         config.max_open_sockets = kMaxPlainSockets;
-        config.max_uri_handlers = 12;
+        config.max_uri_handlers = 14;
         config.stack_size = 8192;  // firmware uploads validate the image on this task
         config.lru_purge_enable = true;
         config.uri_match_fn = httpd_uri_match_wildcard;

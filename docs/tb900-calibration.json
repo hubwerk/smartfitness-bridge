@@ -1,0 +1,188 @@
+{
+  "device": {
+    "name": "Domyos-Bike-XXXX",
+    "address": "00000000-0000-0000-0000-000000000000",
+    "rssi": -59,
+    "serviceUuids": [
+      "00001826-0000-1000-8000-00805f9b34fb"
+    ],
+    "interesting": true
+  },
+  "sweeps": {
+    "sweep1_low_cadence": {
+      "timestamp": "2026-12-30T17:00:30.097153+00:00",
+      "targetRpm": "70-75",
+      "settleSeconds": 4.0,
+      "measureSeconds": 8.0,
+      "stoppedEarly": false,
+      "rows": [
+        {
+          "level": 2,
+          "controlCode": 1,
+          "controlName": "SUCCESS",
+          "rpmMedian": 75.0,
+          "powerMedianW": 50.0,
+          "powerMinW": 49,
+          "powerMaxW": 52,
+          "speedMedianKmh": 17.2,
+          "sampleCount": 33,
+          "rawSamples": 33
+        },
+        {
+          "level": 6,
+          "controlCode": 1,
+          "controlName": "SUCCESS",
+          "rpmMedian": 69.0,
+          "powerMedianW": 69.0,
+          "powerMinW": 64,
+          "powerMaxW": 81,
+          "speedMedianKmh": 19.5,
+          "sampleCount": 32,
+          "rawSamples": 32
+        },
+        {
+          "level": 10,
+          "controlCode": 1,
+          "controlName": "SUCCESS",
+          "rpmMedian": 72.0,
+          "powerMedianW": 105.0,
+          "powerMinW": 100,
+          "powerMaxW": 112,
+          "speedMedianKmh": 23.1,
+          "sampleCount": 32,
+          "rawSamples": 32
+        },
+        {
+          "level": 14,
+          "controlCode": 1,
+          "controlName": "SUCCESS",
+          "rpmMedian": 71.0,
+          "powerMedianW": 161.0,
+          "powerMinW": 150,
+          "powerMaxW": 177,
+          "speedMedianKmh": 27.4,
+          "sampleCount": 32,
+          "rawSamples": 32
+        },
+        {
+          "level": 18,
+          "controlCode": 1,
+          "controlName": "SUCCESS",
+          "rpmMedian": 72.0,
+          "powerMedianW": 228.0,
+          "powerMinW": 220,
+          "powerMaxW": 237,
+          "speedMedianKmh": 31.5,
+          "sampleCount": 32,
+          "rawSamples": 32
+        },
+        {
+          "level": 22,
+          "controlCode": 1,
+          "controlName": "SUCCESS",
+          "rpmMedian": 73.0,
+          "powerMedianW": 308.0,
+          "powerMinW": 297,
+          "powerMaxW": 320,
+          "speedMedianKmh": 35.6,
+          "sampleCount": 33,
+          "rawSamples": 33
+        },
+        {
+          "level": 26,
+          "controlCode": 1,
+          "controlName": "SUCCESS",
+          "rpmMedian": 67.0,
+          "powerMedianW": 387.0,
+          "powerMinW": 312,
+          "powerMaxW": 444,
+          "speedMedianKmh": 39.0,
+          "sampleCount": 32,
+          "rawSamples": 32
+        }
+      ]
+    },
+    "sweep2_high_cadence": {
+      "timestamp": "2026-12-30T17:03:43.273523+00:00",
+      "targetRpm": "85-90",
+      "settleSeconds": 4.0,
+      "measureSeconds": 8.0,
+      "stoppedEarly": false,
+      "rows": [
+        {
+          "level": 2,
+          "controlCode": 1,
+          "controlName": "SUCCESS",
+          "rpmMedian": 87.0,
+          "powerMedianW": 60.0,
+          "powerMinW": 59,
+          "powerMaxW": 62,
+          "speedMedianKmh": 18.5,
+          "sampleCount": 32,
+          "rawSamples": 32
+        },
+        {
+          "level": 6,
+          "controlCode": 1,
+          "controlName": "SUCCESS",
+          "rpmMedian": 86.0,
+          "powerMedianW": 94.0,
+          "powerMinW": 91,
+          "powerMaxW": 96,
+          "speedMedianKmh": 22.1,
+          "sampleCount": 33,
+          "rawSamples": 33
+        },
+        {
+          "level": 10,
+          "controlCode": 1,
+          "controlName": "SUCCESS",
+          "rpmMedian": 85.0,
+          "powerMedianW": 136.0,
+          "powerMinW": 132,
+          "powerMaxW": 151,
+          "speedMedianKmh": 25.6,
+          "sampleCount": 32,
+          "rawSamples": 32
+        },
+        {
+          "level": 14,
+          "controlCode": 1,
+          "controlName": "SUCCESS",
+          "rpmMedian": 85.0,
+          "powerMedianW": 210.0,
+          "powerMinW": 203,
+          "powerMaxW": 223,
+          "speedMedianKmh": 30.5,
+          "sampleCount": 33,
+          "rawSamples": 33
+        },
+        {
+          "level": 18,
+          "controlCode": 1,
+          "controlName": "SUCCESS",
+          "rpmMedian": 85.0,
+          "powerMedianW": 287.0,
+          "powerMinW": 282,
+          "powerMaxW": 296,
+          "speedMedianKmh": 34.6,
+          "sampleCount": 32,
+          "rawSamples": 32
+        },
+        {
+          "level": 22,
+          "controlCode": 1,
+          "controlName": "SUCCESS",
+          "rpmMedian": 86.0,
+          "powerMedianW": 384.0,
+          "powerMinW": 366,
+          "powerMaxW": 402,
+          "speedMedianKmh": 38.9,
+          "sampleCount": 32,
+          "rawSamples": 32
+        }
+      ]
+    }
+  },
+  "updatedAt": "2026-12-30T17:03:43.273554+00:00"
+}

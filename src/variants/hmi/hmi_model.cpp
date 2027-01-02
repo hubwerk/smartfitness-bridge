@@ -379,6 +379,10 @@ std::string outputLabel(const StatusView& status) {
             return tr(Str::AntOpen);
         }
 
+        case OutputProtocol::Both:
+            return status.ftmsOutput.client && status.antOutput.display ? "BLE + ANT+" :
+                   status.ftmsOutput.client ? "APP LINK" :
+                   status.antOutput.display ? tr(Str::AntDisplay) : "BLE + ANT+";
         case OutputProtocol::Off: break;
     }
     return tr(Str::OutputOff);
@@ -387,13 +391,16 @@ std::string outputLabel(const StatusView& status) {
 std::string outputServicesLabel(const StatusView& status) {
     std::string text = "OUT";
     if (status.outputProtocol == OutputProtocol::Off) return text + " -";
-    if (status.outputProtocol == OutputProtocol::AntFec) {
-        if (!status.antOutput.available) return text + " ANT+ -";
-        for (const auto& channel : status.antOutput.channels)
-            if (channel.enabled) text += " " + outputShortName(channel.id);
-    } else {
+    if (outputUsesBle(status.outputProtocol)) {
         for (const auto& service : status.ftmsOutput.services)
             if (service.enabled) text += " " + outputShortName(service.id);
+    }
+    if (outputUsesAnt(status.outputProtocol)) {
+        if (!status.antOutput.available) text += " ANT+ -";
+        else {
+            for (const auto& channel : status.antOutput.channels)
+                if (channel.enabled) text += " " + outputShortName(channel.id);
+        }
     }
     return text == "OUT" ? text + " -" : text;
 }
@@ -512,7 +519,8 @@ OutputProtocol nextOutputProtocol(OutputProtocol protocol, bool antAvailable) {
     switch (protocol) {
         case OutputProtocol::Off: return OutputProtocol::BleFtms;
         case OutputProtocol::BleFtms: return antAvailable ? OutputProtocol::AntFec : OutputProtocol::Off;
-        case OutputProtocol::AntFec: break;
+        case OutputProtocol::AntFec: return antAvailable ? OutputProtocol::Both : OutputProtocol::Off;
+        case OutputProtocol::Both: break;
     }
     return OutputProtocol::Off;
 }
