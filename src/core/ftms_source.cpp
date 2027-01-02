@@ -1,12 +1,59 @@
 #include "protocols/ftms_source.hpp"
 #include "debug_log.h"
 
+#include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <cstdio>
 
 namespace smartfitness {
 namespace protocols {
 namespace {
+
+constexpr int kDomyosDefaultMinLevel = 1;
+constexpr int kDomyosDefaultMaxLevel = 32;
+// Calibrated from Domyos-Bike-XXXX (fw 2.5.0) across two steady-cadence sweeps
+// (~72 rpm and ~85 rpm, levels 2..26): RMSE 1.04 W, max residual 1.86 W.
+constexpr float kDomyosCadenceExponent = 1.39F;
+constexpr std::array<float, 32> kDomyosPowerAt80Rpm{{
+    46.3F, 54.0F, 61.8F, 69.5F, 77.2F, 84.9F, 94.5F, 104.1F,
+    113.7F, 123.3F, 140.3F, 157.4F, 174.5F, 191.5F, 209.6F, 227.7F,
+    245.8F, 263.9F, 285.0F, 306.2F, 327.4F, 348.5F, 385.2F, 421.9F,
+    458.5F, 495.2F, 531.8F, 568.5F, 605.2F, 641.8F, 678.5F, 715.1F
+}};
+
+bool isDomyosFtmsName(const std::string& name) {
+    if (name.empty()) return false;
+    std::string up = name;
+    for (char& ch : up) ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
+    if (up.rfind("DOMYOSBRIDGE", 0) == 0) return false;
+    return up.rfind("DOMYOS-BIKE", 0) == 0 || up.rfind("DOMYOS-EB", 0) == 0;
+}
+
+float domyosPowerAt(int level, float rpm) {
+    const int lv = std::max(kDomyosDefaultMinLevel, std::min(kDomyosDefaultMaxLevel, level));
+    const float clampedRpm = std::max(50.0F, std::min(120.0F, rpm));
+    return kDomyosPowerAt80Rpm[static_cast<std::size_t>(lv - 1)] *
+           std::pow(clampedRpm / 80.0F, kDomyosCadenceExponent);
+}
+
+int domyosLevelForPower(float targetWatts, float rpm, int minLv, int maxLv) {
+    int best = minLv;
+    float bestErr = std::fabs(domyosPowerAt(minLv, rpm) - targetWatts);
+    for (int lv = minLv + 1; lv <= maxLv; ++lv) {
+        const float err = std::fabs(domyosPowerAt(lv, rpm) - targetWatts);
+        if (err < bestErr) {
+            bestErr = err;
+            best = lv;
+        }
+    }
+    return best;
+}
+
+int domyosLevelForGrade(float gradePercent, int minLv, int maxLv) {
+    const int lv = static_cast<int>(std::lround(8.0F + gradePercent * 1.5F));
+    return std::max(minLv, std::min(maxLv, lv));
+}
 
 ble::Uuid uuid16(std::uint16_t value) { return ble::Uuid::from16(value); }
 const ble::Uuid kService = ble::Uuid::from16(ftms::kServiceUuid);
@@ -190,9 +237,29 @@ void FtmsSource::reset() {
     setControlState(ControlState::Unavailable);
     controlRequestedMs_ = 0;
     controlAttempts_ = 0;
+    emulatedMode_ = EmulatedMode::None;
+    emulatedTarget_ = 0.0F;
+    hasLastRequestedLevel_ = false;
+    lastRequestedLevel_ = kDomyosDefaultMinLevel;
+    hasResistanceWrite_ = false;
+    lastResistanceWriteMs_ = 0;
+    hasPendingPacedLevel_ = false;
+    pendingPacedLevel_ = kDomyosDefaultMinLevel;
+    ergOutsideBandSinceMs_ = 0;
+    recoveringControl_ = false;
+    recoveryWaitingStart_ = false;
+    recoveryPendingResend_ = false;
+    recoveryAttempts_ = 0;
+    recoveryTimerStartMs_ = 0;
+    recoveryDelayMs_ = 0;
+    domyosEnergyKj_ = 0.0F;
+    domyosLastElapsedSec_ = 0.0F;
+    domyosLastEnergyMs_ = 0;
+    domyosHasEnergyTick_ = false;
 }
 
 void FtmsSource::onAdvertisement(const ble::Advertisement& advertisement, std::uint32_t) {
+    if (isDomyosFtmsName(advertisement.name)) domyosBike_ = true;
     if (options_.bikeDataOnly || advertisement.ftmsServiceData.size() < 3 ||
         !(advertisement.ftmsServiceData[0] & 1U)) return;
     const unsigned types = advertisement.ftmsServiceData[1] |
@@ -223,7 +290,9 @@ void FtmsSource::onAdvertisement(const ble::Advertisement& advertisement, std::u
 void FtmsSource::onRead(std::size_t index, const std::uint8_t* data, std::size_t length) {
     switch (index) {
         case ReadFeature: featuresRead_ = ftms::decodeFeature(data, length, features_); break;
-        case ReadResistanceRange: ftms::decodeSupportedRange(data, length, 0.1F, resistanceRange_); break;
+        case ReadResistanceRange:
+            ftms::decodeSupportedRange(data, length, domyosBike_ ? 1.0F : 0.1F, resistanceRange_);
+            break;
         case ReadInclinationRange: ftms::decodeSupportedRange(data, length, 0.1F, inclinationRange_); break;
         case ReadPowerRange: ftms::decodeSupportedRange(data, length, 1.0F, powerRange_); break;
         default: break;
@@ -293,22 +362,161 @@ bool FtmsSource::sendControl(const ftms::Bytes& payload) {
     return queued;
 }
 
-void FtmsSource::tick(std::uint32_t nowMs) {
-    if (controlState_ != ControlState::Requesting || nowMs - controlRequestedMs_ < kControlTimeoutMs) return;
-    SF_DEBUG_LOG("[FTMS-CP] timeout Request Control attempt=%u/%u %s\n",
-                 static_cast<unsigned>(controlAttempts_), static_cast<unsigned>(kControlAttempts),
-                 controlAttempts_ < kControlAttempts ? "retry" : "exhausted");
-    if (controlAttempts_ < kControlAttempts) {
-        requestControl(nowMs);
-        return;
-    }
-    setControlState(ControlState::Denied);
-    setError("no response to FTMS Request Control");
+int FtmsSource::domyosMinLevel() const {
+    if (!resistanceRange_.valid) return kDomyosDefaultMinLevel;
+    return std::max(kDomyosDefaultMinLevel,
+                    std::min(kDomyosDefaultMaxLevel, static_cast<int>(std::lround(resistanceRange_.minimum))));
 }
 
-void FtmsSource::handleResponse(const std::uint8_t* data, std::size_t length) {
+int FtmsSource::domyosMaxLevel() const {
+    if (!resistanceRange_.valid) return kDomyosDefaultMaxLevel;
+    return std::max(domyosMinLevel(),
+                    std::min(kDomyosDefaultMaxLevel, static_cast<int>(std::lround(resistanceRange_.maximum))));
+}
+
+bool FtmsSource::sendDomyosResistance(int level, std::uint32_t nowMs) {
+    const int minLv = domyosMinLevel();
+    const int maxLv = domyosMaxLevel();
+    const int clamped = std::max(minLv, std::min(maxLv, level));
+    lastRequestedLevel_ = clamped;
+    hasLastRequestedLevel_ = true;
+    if (recoveringControl_) {
+        recoveryPendingResend_ = true;
+        return true;
+    }
+    const bool queued = sendControl(ftms::encodeSetTargetResistanceUint8(clamped));
+    if (queued) {
+        lastResistanceWriteMs_ = nowMs;
+        hasResistanceWrite_ = true;
+        hasPendingPacedLevel_ = false;
+    }
+    return queued;
+}
+
+void FtmsSource::tick(std::uint32_t nowMs) {
+    if (controlState_ == ControlState::Requesting) {
+        if (nowMs - controlRequestedMs_ < kControlTimeoutMs) return;
+        SF_DEBUG_LOG("[FTMS-CP] timeout Request Control attempt=%u/%u %s\n",
+                     static_cast<unsigned>(controlAttempts_), static_cast<unsigned>(kControlAttempts),
+                     controlAttempts_ < kControlAttempts ? "retry" : "exhausted");
+        if (controlAttempts_ < kControlAttempts) {
+            requestControl(nowMs);
+            return;
+        }
+        setControlState(ControlState::Denied);
+        setError("no response to FTMS Request Control");
+        return;
+    }
+
+    if (recoveringControl_) {
+        if (nowMs - recoveryTimerStartMs_ < recoveryDelayMs_) return;
+        if (recoveryAttempts_ >= kControlAttempts) {
+            recoveringControl_ = false;
+            recoveryWaitingStart_ = false;
+            recoveryPendingResend_ = false;
+            setControlState(ControlState::Denied);
+            setError("failed to recover FTMS control after 0x05");
+            return;
+        }
+        ++recoveryAttempts_;
+        recoveryWaitingStart_ = false;
+        recoveryTimerStartMs_ = nowMs;
+        recoveryDelayMs_ = kControlTimeoutMs;
+        SF_DEBUG_LOG("[FTMS-CP] recovery Request Control attempt=%u/%u\n",
+                     static_cast<unsigned>(recoveryAttempts_), static_cast<unsigned>(kControlAttempts));
+        sendControl(ftms::encodeRequestControl());
+        return;
+    }
+
+    if (!domyosBike_ || controlState_ != ControlState::Granted) return;
+
+    if (hasPendingPacedLevel_ &&
+        (!hasResistanceWrite_ || nowMs - lastResistanceWriteMs_ >= kResistancePacingMs)) {
+        sendDomyosResistance(pendingPacedLevel_, nowMs);
+        return;
+    }
+
+    if (emulatedMode_ != EmulatedMode::Power || !hasData() || nowMs - lastDataMs() > 3000 ||
+        !sample_[Metric::Cadence].valid) return;
+
+    const int minLv = domyosMinLevel();
+    const int maxLv = domyosMaxLevel();
+    const float rpm = sample_[Metric::Cadence].value;
+    const int curLv = sample_[Metric::Resistance].valid
+        ? std::max(minLv, std::min(maxLv, static_cast<int>(std::lround(sample_[Metric::Resistance].value))))
+        : (hasLastRequestedLevel_ ? lastRequestedLevel_ : minLv);
+
+    if (std::fabs(domyosPowerAt(curLv, rpm) - emulatedTarget_) <= kErgDeadbandWatts) {
+        ergOutsideBandSinceMs_ = 0;
+        return;
+    }
+    const int desired = domyosLevelForPower(emulatedTarget_, rpm, minLv, maxLv);
+    if (desired == curLv) {
+        ergOutsideBandSinceMs_ = 0;
+        return;
+    }
+    if (rpm < kErgMinCadenceRpm && desired > curLv) {
+        ergOutsideBandSinceMs_ = 0;
+        return;
+    }
+    if (ergOutsideBandSinceMs_ == 0) {
+        ergOutsideBandSinceMs_ = nowMs;
+        return;
+    }
+    if (nowMs - ergOutsideBandSinceMs_ < kErgDebounceMs) return;
+    if (hasResistanceWrite_ && nowMs - lastResistanceWriteMs_ < kResistancePacingMs) return;
+
+    const int delta = std::max(-kErgMaxStepLevels, std::min(kErgMaxStepLevels, desired - curLv));
+    const int nextLv = std::max(minLv, std::min(maxLv, curLv + delta));
+    sendDomyosResistance(nextLv, nowMs);
+    ergOutsideBandSinceMs_ = 0;
+}
+
+void FtmsSource::handleResponse(const std::uint8_t* data, std::size_t length, std::uint32_t nowMs) {
     ftms::ControlPointResponse response;
     if (!ftms::decodeControlPointResponse(data, length, response)) return;
+    if (recoveringControl_) {
+        if (response.requestOpcode == static_cast<std::uint8_t>(ftms::OpCode::RequestControl)) {
+            if (response.result == ftms::ResultCode::Success) {
+                recoveryWaitingStart_ = true;
+                recoveryTimerStartMs_ = nowMs;
+                recoveryDelayMs_ = kControlTimeoutMs;
+                sendControl(ftms::encodeStartOrResume());
+            } else if (recoveryAttempts_ >= kControlAttempts) {
+                recoveringControl_ = false;
+                recoveryWaitingStart_ = false;
+                recoveryPendingResend_ = false;
+                setControlState(ControlState::Denied);
+                setError(std::string("FTMS Request Control recovery refused: ") + resultName(response.result));
+            } else {
+                recoveryTimerStartMs_ = nowMs;
+                recoveryDelayMs_ = kRecoveryBackoffMs;
+            }
+            return;
+        }
+        if (recoveryWaitingStart_ &&
+            response.requestOpcode == static_cast<std::uint8_t>(ftms::OpCode::StartOrResume)) {
+            if (response.result == ftms::ResultCode::Success) {
+                recoveringControl_ = false;
+                recoveryWaitingStart_ = false;
+                recoveryAttempts_ = 0;
+                if (recoveryPendingResend_ && hasLastRequestedLevel_) {
+                    recoveryPendingResend_ = false;
+                    if (!hasResistanceWrite_ || nowMs - lastResistanceWriteMs_ >= kResistancePacingMs) {
+                        sendDomyosResistance(lastRequestedLevel_, nowMs);
+                    } else {
+                        hasPendingPacedLevel_ = true;
+                        pendingPacedLevel_ = lastRequestedLevel_;
+                    }
+                }
+            } else {
+                recoveryWaitingStart_ = false;
+                recoveryTimerStartMs_ = nowMs;
+                recoveryDelayMs_ = kRecoveryBackoffMs;
+            }
+            return;
+        }
+    }
     if (response.requestOpcode == static_cast<std::uint8_t>(ftms::OpCode::RequestControl)) {
         if (controlState_ != ControlState::Requesting) {
             SF_DEBUG_LOG("[FTMS-CP] response ignored: not requesting control\n");
@@ -324,6 +532,17 @@ void FtmsSource::handleResponse(const std::uint8_t* data, std::size_t length) {
             setControlState(ControlState::Denied);
             setError(std::string("FTMS Request Control refused: ") + resultName(response.result));
         }
+        return;
+    }
+    if (domyosBike_ && !recoveringControl_ && controlState_ == ControlState::Granted &&
+        response.result == ftms::ResultCode::ControlNotPermitted) {
+        recoveringControl_ = true;
+        recoveryWaitingStart_ = false;
+        recoveryAttempts_ = 0;
+        recoveryTimerStartMs_ = nowMs;
+        recoveryDelayMs_ = kRecoveryBackoffMs;
+        recoveryPendingResend_ = hasLastRequestedLevel_;
+        SF_DEBUG_LOG("[FTMS-CP] Domyos 0x05 control revoked; scheduling recovery\n");
         return;
     }
     if (response.result != ftms::ResultCode::Success) {
@@ -345,6 +564,26 @@ void FtmsSource::apply(const ftms::MachineData& data, std::uint32_t nowMs) {
         if (metric == Metric::HeartRate && value.value <= 0.0F) continue;
         sample_[metric] = value;
     }
+    if (domyosBike_) {
+        if (data[Metric::ElapsedTime].valid) {
+            const float el = data[Metric::ElapsedTime].value;
+            if (el + 5.0F < domyosLastElapsedSec_) domyosEnergyKj_ = 0.0F;
+            domyosLastElapsedSec_ = el;
+        }
+        if (domyosHasEnergyTick_ && data[Metric::Power].valid) {
+            const std::uint32_t dtMs = nowMs - domyosLastEnergyMs_;
+            if (dtMs > 0 && dtMs <= 5000 && data[Metric::Power].value > 0.0F) {
+                // Cycling mechanical work: 1 kJ ≈ 1 kcal burned (~23.9% efficiency).
+                domyosEnergyKj_ += data[Metric::Power].value * (static_cast<float>(dtMs) / 1000.0F) / 1000.0F;
+            }
+        }
+        domyosLastEnergyMs_ = nowMs;
+        domyosHasEnergyTick_ = true;
+        sample_[Metric::TotalEnergy] = {std::round(domyosEnergyKj_), true};
+        sample_[Metric::EnergyPerHour] = {0.0F, false};
+        sample_[Metric::EnergyPerMinute] = {0.0F, false};
+        sample_[Metric::MetabolicEquivalent] = {0.0F, false};
+    }
     touch(nowMs);
 }
 
@@ -363,7 +602,7 @@ void FtmsSource::onNotify(std::size_t index, const std::uint8_t* data, std::size
 #if defined(ARDUINO) && defined(DEBUG_WEB)
             logResponse(data, length);
 #endif
-            if (options_.allowControl) handleResponse(data, length);
+            if (options_.allowControl) handleResponse(data, length, nowMs);
             else SF_DEBUG_LOG("[FTMS-CP] response ignored: control disabled\n");
             return;
 #if defined(ARDUINO) && defined(DEBUG_WEB)
@@ -403,15 +642,31 @@ float FtmsSource::clampTo(const ftms::SupportedRange& range, float value) const 
     return value;
 }
 
-bool FtmsSource::control(const ControlRequest& request, std::uint32_t) {
+bool FtmsSource::control(const ControlRequest& request, std::uint32_t nowMs) {
     if (controlState_ != ControlState::Granted || !std::isfinite(request.value)) return false;
     const std::uint32_t targets = features_.targets;
     switch (request.control) {
         case Control::Power:
-            if (!(targets & ftms::kTargetPower)) return false;
-            return sendControl(ftms::encodeSetTargetPower(clampTo(powerRange_, request.value)));
+            if (targets & ftms::kTargetPower)
+                return sendControl(ftms::encodeSetTargetPower(clampTo(powerRange_, request.value)));
+            if (domyosBike_ && (targets & ftms::kTargetResistance)) {
+                emulatedMode_ = EmulatedMode::Power;
+                emulatedTarget_ = request.value;
+                ergOutsideBandSinceMs_ = 0;
+                const float rpm = (sample_[Metric::Cadence].valid && sample_[Metric::Cadence].value >= 30.0F)
+                    ? sample_[Metric::Cadence].value : 80.0F;
+                return sendDomyosResistance(
+                    domyosLevelForPower(request.value, rpm, domyosMinLevel(), domyosMaxLevel()), nowMs);
+            }
+            return false;
         case Control::Resistance: {
             if (!(targets & ftms::kTargetResistance)) return false;
+            if (domyosBike_) {
+                emulatedMode_ = EmulatedMode::None;
+                ergOutsideBandSinceMs_ = 0;
+                const int level = percentToLevel(request.value, domyosMinLevel(), domyosMaxLevel());
+                return sendDomyosResistance(level, nowMs);
+            }
             // The core works in 0..100 %; map onto the advertised device range.
             float level = request.value;
             if (resistanceRange_.valid)
@@ -424,6 +679,17 @@ bool FtmsSource::control(const ControlRequest& request, std::uint32_t) {
                 return sendControl(ftms::encodeSetTargetInclination(clampTo(inclinationRange_, request.value)));
             if (targets & ftms::kTargetIndoorBikeSimulation)
                 return sendControl(ftms::encodeIndoorBikeSimulation(request.value));
+            if (domyosBike_ && (targets & ftms::kTargetResistance)) {
+                emulatedMode_ = EmulatedMode::Incline;
+                emulatedTarget_ = request.value;
+                ergOutsideBandSinceMs_ = 0;
+                const int level = domyosLevelForGrade(request.value, domyosMinLevel(), domyosMaxLevel());
+                if (!hasResistanceWrite_ || nowMs - lastResistanceWriteMs_ >= kResistancePacingMs)
+                    return sendDomyosResistance(level, nowMs);
+                hasPendingPacedLevel_ = true;
+                pendingPacedLevel_ = level;
+                return true;
+            }
             return false;
         case Control::Speed:
             if (!(targets & ftms::kTargetSpeed)) return false;
@@ -437,9 +703,11 @@ TrainerCapabilities FtmsSource::capabilities() const {
     capabilities.metrics = observedMetrics();
     if (controlState_ != ControlState::Granted) return capabilities;
     const std::uint32_t targets = features_.targets;
-    capabilities.setControl(Control::Power, targets & ftms::kTargetPower);
+    const bool domyosEmulated = domyosBike_ && (targets & ftms::kTargetResistance);
+    capabilities.setControl(Control::Power, (targets & ftms::kTargetPower) || domyosEmulated);
     capabilities.setControl(Control::Resistance, targets & ftms::kTargetResistance);
-    capabilities.setControl(Control::Incline, targets & (ftms::kTargetInclination | ftms::kTargetIndoorBikeSimulation));
+    capabilities.setControl(Control::Incline,
+                            (targets & (ftms::kTargetInclination | ftms::kTargetIndoorBikeSimulation)) || domyosEmulated);
     capabilities.setControl(Control::Speed, targets & ftms::kTargetSpeed);
     return capabilities;
 }

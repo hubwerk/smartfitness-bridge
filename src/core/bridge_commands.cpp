@@ -113,7 +113,7 @@ bool parseConsoleCommand(const std::string& line, Command& command, std::string&
     if (key == "output") {
         OutputProtocol protocol;
         if (!parseOutputProtocol(value, protocol)) {
-            error = "output must be off, ble-ftms or ant-fec";
+            error = "output must be off, ble-ftms, ant-fec or both";
             return false;
         }
         command.type = CommandType::OutputProtocol;

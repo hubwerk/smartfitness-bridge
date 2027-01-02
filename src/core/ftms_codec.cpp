@@ -1131,6 +1131,12 @@ Bytes encodeSetTargetResistance(float level) {
     return out;
 }
 
+Bytes encodeSetTargetResistanceUint8(int level) {
+    if (level < 0) level = 0;
+    if (level > 255) level = 255;
+    return {static_cast<std::uint8_t>(OpCode::SetTargetResistance), static_cast<std::uint8_t>(level)};
+}
+
 Bytes encodeSetTargetInclination(float percent) {
     Bytes out{static_cast<std::uint8_t>(OpCode::SetTargetInclination)};
     putSint16(out, static_cast<std::int16_t>(scaled(percent, 10.0F, -32768, 32767)));

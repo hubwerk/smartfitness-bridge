@@ -60,6 +60,12 @@ public:
         std::uint32_t backoffInitialMs = 1000;
         std::uint32_t backoffMaxMs = 30000;
         std::uint32_t telemetryIntervalMs = 250;
+        // Release a connected FTMS indoor bike after this long at zero speed/cadence/power
+        // so its console can enter standby (0 disables idle sleep release).
+        std::uint32_t idleReleaseMs = 180000;
+        // Cooldown before resuming auto-connect probing so the console finishes sleeping
+        // and shuts down BLE advertising instead of being immediately woken back up.
+        std::uint32_t idleSleepCooldownMs = 150000;
     };
 
     enum class LinkState : std::uint8_t { Idle, Probing, Connecting, Ready, Backoff, Listening };
@@ -133,6 +139,7 @@ private:
     // A non-null subscriptionReason marks pending subscriptions as failed
     // and keeps the list visible during the backoff.
     void scheduleReconnect(const std::string& reason, const char* subscriptionReason = nullptr);
+    void releaseForIdleSleep(std::uint32_t now);
     void applySubscriptionResult(const smartfitness::ble::CentralEvent& event);
     bool closeLink();
     void handleEvent(const smartfitness::ble::CentralEvent& event);
@@ -156,6 +163,7 @@ private:
     LinkState state_ = LinkState::Idle;
     std::uint32_t session_ = 0;
     std::uint32_t stateSinceMs_ = 0;
+    std::uint32_t lastActivityMs_ = 0;
     std::uint32_t progressMs_ = 0;
     smartfitness::ble::ConnectPhase connectPhase_ = smartfitness::ble::ConnectPhase::Connect;
     std::uint32_t progressResults_ = 0;

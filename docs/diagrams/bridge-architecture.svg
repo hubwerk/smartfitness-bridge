@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" width="1120" height="620" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1220"/>
+      <stop offset="100%" stop-color="#111a2e"/>
+    </linearGradient>
+    <linearGradient id="cardBlue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#172642"/>
+      <stop offset="100%" stop-color="#111c32"/>
+    </linearGradient>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#34d399"/>
+    </marker>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#60a5fa"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#fbbf24"/>
+    </marker>
+    <marker id="arrowPurple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#a78bfa"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1120" height="620" rx="16" fill="url(#bg)"/>
+  <rect x="1" y="1" width="1118" height="618" rx="15" fill="none" stroke="#1e2d4a" stroke-width="2"/>
+
+  <!-- Title -->
+  <text x="40" y="48" fill="#f8fafc" font-size="23" font-weight="700">Standalone Bridge Architecture — Domyos Training Bike 900</text>
+  <text x="40" y="72" fill="#94a3b8" font-size="13">Verified on real hardware · branch domyos-tb900 · simultaneous ANT+ FE-C + BLE FTMS/CPS/CSC + Wi-Fi HTTPS/PWA output</text>
+
+  <!-- Column headers -->
+  <text x="155" y="108" fill="#64748b" font-size="11" font-weight="700" text-anchor="middle" letter-spacing="1.4">INPUT</text>
+  <text x="535" y="108" fill="#64748b" font-size="11" font-weight="700" text-anchor="middle" letter-spacing="1.4">STANDALONE BRIDGE (ENCLOSURE BEHIND BIKE)</text>
+  <text x="920" y="108" fill="#64748b" font-size="11" font-weight="700" text-anchor="middle" letter-spacing="1.4">SIMULTANEOUS OUTPUTS (OutputProtocol::Both)</text>
+
+  <!-- ============ LEFT COLUMN: INPUTS ============ -->
+  <!-- Domyos TB900 -->
+  <rect x="36" y="130" width="238" height="176" rx="12" fill="url(#cardBlue)" stroke="#34d399" stroke-width="1.8"/>
+  <rect x="52" y="146" width="108" height="20" rx="10" fill="#064e3b"/>
+  <text x="106" y="160" fill="#6ee7b7" font-size="10.5" font-weight="700" text-anchor="middle">BLE FTMS 0x1826</text>
+  <text x="52" y="190" fill="#f8fafc" font-size="16" font-weight="700">Domyos TB900</text>
+  <text x="52" y="210" fill="#94a3b8" font-size="12">Domyos-Bike-XXXX · Model 8806819</text>
+  <text x="52" y="232" fill="#cbd5e1" font-size="11.5">• FW 2.5.0 · 32 motorized levels</text>
+  <text x="52" y="250" fill="#cbd5e1" font-size="11.5">• Notify 0x2AD2 · Indicate 0x2AD9</text>
+  <text x="52" y="268" fill="#cbd5e1" font-size="11.5">• 2-byte 0x04 write (UINT8 1..32)</text>
+  <text x="52" y="286" fill="#34d399" font-size="11" font-weight="600">• Calibrated ERG curve (RMSE 1.04 W)</text>
+
+  <!-- Garmin HRM 600 -->
+  <rect x="36" y="346" width="238" height="122" rx="12" fill="url(#cardBlue)" stroke="#f472b6" stroke-width="1.6"/>
+  <rect x="52" y="362" width="118" height="20" rx="10" fill="#500724"/>
+  <text x="111" y="376" fill="#f9a8d4" font-size="10.5" font-weight="700" text-anchor="middle">OPEN CONNECTION</text>
+  <text x="52" y="406" fill="#f8fafc" font-size="16" font-weight="700">Garmin HRM 600</text>
+  <text x="52" y="426" fill="#94a3b8" font-size="12">Paired to Domyos console</text>
+  <text x="52" y="446" fill="#cbd5e1" font-size="11.5">• BPM flows via 0x2AD2 → ESP32 → UI</text>
+  <text x="52" y="460" fill="#f9a8d4" font-size="10.5">• Zero HR duplication on Fenix 9 Pro</text>
+
+  <!-- Arrow HRM -> Domyos -->
+  <path d="M 155 346 L 155 312" stroke="#f472b6" stroke-width="2" stroke-dasharray="4 4" fill="none" marker-end="url(#arrowGreen)"/>
+  <text x="164" y="333" fill="#f9a8d4" font-size="10.5" font-weight="600">BPM → console</text>
+
+  <!-- ============ CENTER COLUMN: ESP32-S3 BRIDGE ============ -->
+  <!-- Enclosure outline -->
+  <rect x="336" y="130" width="398" height="388" rx="16" fill="#0f172a" stroke="#334155" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="354" y="152" fill="#94a3b8" font-size="11" font-weight="700">MIRATIC IP65 (120×80×50 mm) · OR 3D CASE (112.8×66.8 mm)</text>
+
+  <!-- Freenove ESP32-S3 -->
+  <rect x="358" y="172" width="354" height="156" rx="12" fill="url(#cardBlue)" stroke="#3b82f6" stroke-width="2"/>
+  <rect x="374" y="186" width="160" height="20" rx="10" fill="#1e3a8a"/>
+  <text x="454" y="200" fill="#93c5fd" font-size="10.5" font-weight="700" text-anchor="middle">ESP32-S3 · 16 MB / 8 MB</text>
+  <text x="374" y="229" fill="#f8fafc" font-size="16" font-weight="700">Freenove FNK0099 N16R8</text>
+  <text x="374" y="248" fill="#94a3b8" font-size="11.5">Red PCB · dual USB-C · no OTG jumper soldering</text>
+  <text x="374" y="268" fill="#cbd5e1" font-size="11.5">• Control: Resistance / ERG / Grade (32 levels)</text>
+  <text x="374" y="286" fill="#cbd5e1" font-size="11.5">• Auto-sleep: 3 min idle → drop BLE → 2m30s cooldown</text>
+  <text x="374" y="304" fill="#cbd5e1" font-size="11.5">• Active calories: 1 kJ ≈ 1 kcal (Page 18 suppressed)</text>
+  <text x="374" y="320" fill="#93c5fd" font-size="11" font-weight="600">• Wi-Fi A/B OTA + USB-C CH343 flash (~25 s)</text>
+
+  <!-- Ports inside enclosure -->
+  <!-- UART Port -->
+  <rect x="358" y="348" width="168" height="72" rx="10" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+  <text x="374" y="370" fill="#f8fafc" font-size="12.5" font-weight="700">UART Port (CH343)</text>
+  <text x="374" y="388" fill="#cbd5e1" font-size="11">• 5 V USB-C power</text>
+  <text x="374" y="405" fill="#94a3b8" font-size="11">• Flash &amp; macOS console</text>
+
+  <!-- USB OTG + Coospo -->
+  <rect x="544" y="348" width="168" height="72" rx="10" fill="#1e293b" stroke="#34d399" stroke-width="1.5"/>
+  <text x="560" y="370" fill="#f8fafc" font-size="12.5" font-weight="700">USB / OTG Port</text>
+  <text x="560" y="388" fill="#cbd5e1" font-size="11">• LogiLink CU0100 90°</text>
+  <text x="560" y="405" fill="#6ee7b7" font-size="11" font-weight="600">• Coospo RC401 dongle</text>
+
+  <!-- RF note inside box -->
+  <rect x="358" y="436" width="354" height="62" rx="10" fill="#0c1526" stroke="#1e293b" stroke-width="1.4"/>
+  <text x="374" y="458" fill="#6ee7b7" font-size="11.5" font-weight="700">ANT+ USB 0fcf:1008 · 8 channels · Device #XXXXX</text>
+  <text x="374" y="476" fill="#94a3b8" font-size="11">Plastic tip of the dongle protrudes through the +X side slot</text>
+  <text x="374" y="490" fill="#94a3b8" font-size="11">to avoid RF shadowing from the bike's metal frame.</text>
+
+  <!-- Power source badge below enclosure -->
+  <rect x="358" y="534" width="168" height="44" rx="10" fill="#172033" stroke="#475569" stroke-width="1.4"/>
+  <text x="442" y="553" fill="#e2e8f0" font-size="11.5" font-weight="700" text-anchor="middle">5 V ≥ 2 A Charger</text>
+  <text x="442" y="569" fill="#94a3b8" font-size="10.5" text-anchor="middle">USB-C data cable</text>
+  <path d="M 442 534 L 442 426" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrowBlue)" opacity="0.7"/>
+
+  <!-- Arrow Bike -> ESP32 -->
+  <path d="M 274 220 L 352 220" stroke="#34d399" stroke-width="2.6" fill="none" marker-end="url(#arrowGreen)"/>
+  <text x="313" y="210" fill="#6ee7b7" font-size="10.5" font-weight="700" text-anchor="middle">BLE 2.4 GHz</text>
+  <text x="313" y="236" fill="#94a3b8" font-size="9.5" text-anchor="middle">bidirectional</text>
+
+  <!-- ============ RIGHT COLUMN: OUTPUTS ============ -->
+  <!-- ANT+ FE-C Output -->
+  <rect x="794" y="130" width="290" height="122" rx="12" fill="url(#cardBlue)" stroke="#34d399" stroke-width="1.8"/>
+  <rect x="810" y="146" width="128" height="20" rx="10" fill="#064e3b"/>
+  <text x="874" y="160" fill="#6ee7b7" font-size="10.5" font-weight="700" text-anchor="middle">ANT+ FE-C · Auto</text>
+  <text x="810" y="190" fill="#f8fafc" font-size="15.5" font-weight="700">Fenix 9 Pro / Venu 4</text>
+  <text x="810" y="210" fill="#cbd5e1" font-size="11.5">• Resistance, ERG &amp; Grade verified</text>
+  <text x="810" y="228" fill="#cbd5e1" font-size="11.5">• iPhone Live Activity (Garmin Connect+)</text>
+  <text x="810" y="244" fill="#6ee7b7" font-size="10.5" font-weight="600">• ID #XXXXX · auto-reconnect</text>
+
+  <!-- BLE Output (MyWhoosh) -->
+  <rect x="794" y="274" width="290" height="136" rx="12" fill="url(#cardBlue)" stroke="#fbbf24" stroke-width="1.8"/>
+  <rect x="810" y="290" width="176" height="20" rx="10" fill="#451a03"/>
+  <text x="898" y="304" fill="#fcd34d" font-size="10.5" font-weight="700" text-anchor="middle">BLE FTMS + CPS + CSC (11)</text>
+  <text x="810" y="334" fill="#f8fafc" font-size="15.5" font-weight="700">MyWhoosh / Zwift (iPad)</text>
+  <text x="810" y="354" fill="#cbd5e1" font-size="11.5">• Power, Cadence, Control: green</text>
+  <rect x="810" y="366" width="258" height="32" rx="7" fill="#450a0a" stroke="#ef4444" stroke-width="1.2"/>
+  <text x="939" y="380" fill="#fca5a5" font-size="10.5" font-weight="700" text-anchor="middle">⚠ KEEP BLE HR (0x180D) OFF!</text>
+  <text x="939" y="393" fill="#fecaca" font-size="9.5" text-anchor="middle">Prevents Domyos console loop-back to the bridge</text>
+
+  <!-- Wi-Fi HTTPS PWA Output -->
+  <rect x="794" y="432" width="290" height="130" rx="12" fill="url(#cardBlue)" stroke="#a78bfa" stroke-width="1.8"/>
+  <rect x="810" y="448" width="166" height="20" rx="10" fill="#2e1065"/>
+  <text x="893" y="462" fill="#ddd6fe" font-size="10.5" font-weight="700" text-anchor="middle">WI-FI HTTPS · iOS PWA</text>
+  <text x="810" y="492" fill="#f8fafc" font-size="15.5" font-weight="700">Web Dashboard / iPhone</text>
+  <text x="810" y="512" fill="#cbd5e1" font-size="11.5">• https://&lt;bridge-ip&gt;/ · smartfitness.local</text>
+  <text x="810" y="530" fill="#cbd5e1" font-size="11.5">• Local Apple CA &lt;825 days (/ca.crt)</text>
+  <text x="810" y="548" fill="#ddd6fe" font-size="10.5" font-weight="600">• Profiles 1 | 2 · Wake Lock + auto WS</text>
+
+  <!-- Arrows Center -> Right -->
+  <path d="M 712 384 L 760 384 L 760 191 L 788 191" stroke="#34d399" stroke-width="2.4" fill="none" marker-end="url(#arrowGreen)"/>
+  <path d="M 712 248 L 748 248 L 748 340 L 788 340" stroke="#fbbf24" stroke-width="2.4" fill="none" marker-end="url(#arrowAmber)"/>
+  <path d="M 712 292 L 736 292 L 736 497 L 788 497" stroke="#a78bfa" stroke-width="2.4" fill="none" marker-end="url(#arrowPurple)"/>
+
+  <!-- Footer -->
+  <text x="40" y="598" fill="#64748b" font-size="11">SmartFitness Bridge · github.com/pereiraru/smartfitness-bridge (branch domyos-tb900) · static LAN IP</text>
+</svg>

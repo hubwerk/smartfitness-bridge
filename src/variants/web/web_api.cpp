@@ -234,7 +234,7 @@ bool parseApiRequest(const std::string& endpoint, const std::string& body, std::
         if (present) {
             OutputProtocol protocol;
             if (!parseOutputProtocol(text, protocol)) {
-                error = "outputProtocol must be off, ble-ftms or ant-fec";
+                error = "outputProtocol must be off, ble-ftms, ant-fec or both";
                 return false;
             }
             Command command = simple(CommandType::OutputProtocol);

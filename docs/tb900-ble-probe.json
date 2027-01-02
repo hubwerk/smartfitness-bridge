@@ -1,0 +1,1172 @@
+{
+  "timestamp": "2026-12-30T16:52:49.583292+00:00",
+  "mode": "control",
+  "device": {
+    "name": "Domyos-Bike-XXXX",
+    "address": "00000000-0000-0000-0000-000000000000",
+    "rssi": -59,
+    "serviceUuids": [
+      "00001826-0000-1000-8000-00805f9b34fb"
+    ],
+    "interesting": true
+  },
+  "services": [
+    {
+      "uuid": "0000180a-0000-1000-8000-00805f9b34fb",
+      "description": "Device Information",
+      "characteristics": [
+        {
+          "uuid": "00002a29-0000-1000-8000-00805f9b34fb",
+          "description": "Manufacturer Name String",
+          "properties": [
+            "read"
+          ]
+        },
+        {
+          "uuid": "00002a24-0000-1000-8000-00805f9b34fb",
+          "description": "Model Number String",
+          "properties": [
+            "read"
+          ]
+        },
+        {
+          "uuid": "00002a25-0000-1000-8000-00805f9b34fb",
+          "description": "Serial Number String",
+          "properties": [
+            "read"
+          ]
+        },
+        {
+          "uuid": "00002a27-0000-1000-8000-00805f9b34fb",
+          "description": "Hardware Revision String",
+          "properties": [
+            "read"
+          ]
+        },
+        {
+          "uuid": "00002a26-0000-1000-8000-00805f9b34fb",
+          "description": "Firmware Revision String",
+          "properties": [
+            "read"
+          ]
+        },
+        {
+          "uuid": "00002a28-0000-1000-8000-00805f9b34fb",
+          "description": "Software Revision String",
+          "properties": [
+            "read"
+          ]
+        }
+      ]
+    },
+    {
+      "uuid": "0000181c-0000-1000-8000-00805f9b34fb",
+      "description": "User Data",
+      "characteristics": [
+        {
+          "uuid": "00002a80-0000-1000-8000-00805f9b34fb",
+          "description": "Age",
+          "properties": [
+            "write",
+            "read"
+          ]
+        },
+        {
+          "uuid": "00002a8c-0000-1000-8000-00805f9b34fb",
+          "description": "Gender",
+          "properties": [
+            "write",
+            "read"
+          ]
+        },
+        {
+          "uuid": "00002a98-0000-1000-8000-00805f9b34fb",
+          "description": "Weight",
+          "properties": [
+            "write",
+            "read"
+          ]
+        },
+        {
+          "uuid": "00002a8e-0000-1000-8000-00805f9b34fb",
+          "description": "Height",
+          "properties": [
+            "write",
+            "read"
+          ]
+        },
+        {
+          "uuid": "00002a99-0000-1000-8000-00805f9b34fb",
+          "description": "Database Change Increment",
+          "properties": [
+            "write",
+            "read"
+          ]
+        },
+        {
+          "uuid": "00002a9a-0000-1000-8000-00805f9b34fb",
+          "description": "User Index",
+          "properties": [
+            "read"
+          ]
+        },
+        {
+          "uuid": "00002a9f-0000-1000-8000-00805f9b34fb",
+          "description": "User Control Point",
+          "properties": [
+            "write",
+            "indicate"
+          ]
+        }
+      ]
+    },
+    {
+      "uuid": "00001826-0000-1000-8000-00805f9b34fb",
+      "description": "Fitness Machine",
+      "characteristics": [
+        {
+          "uuid": "00002acc-0000-1000-8000-00805f9b34fb",
+          "description": "Fitness Machine Feature",
+          "properties": [
+            "read"
+          ]
+        },
+        {
+          "uuid": "00002ad2-0000-1000-8000-00805f9b34fb",
+          "description": "Indoor Bike Data",
+          "properties": [
+            "notify"
+          ]
+        },
+        {
+          "uuid": "00002ad3-0000-1000-8000-00805f9b34fb",
+          "description": "Training Status",
+          "properties": [
+            "read",
+            "notify"
+          ]
+        },
+        {
+          "uuid": "00002ad6-0000-1000-8000-00805f9b34fb",
+          "description": "Supported Resistance Level Range",
+          "properties": [
+            "read"
+          ]
+        },
+        {
+          "uuid": "00002ad9-0000-1000-8000-00805f9b34fb",
+          "description": "Fitness Machine Control Point",
+          "properties": [
+            "write",
+            "indicate",
+            "write-without-response"
+          ]
+        },
+        {
+          "uuid": "00002ada-0000-1000-8000-00805f9b34fb",
+          "description": "Fitness Machine Status",
+          "properties": [
+            "notify"
+          ]
+        }
+      ]
+    },
+    {
+      "uuid": "04831523-6c9d-6ca9-5d41-03ad4fff4dfa",
+      "description": "Unknown",
+      "characteristics": [
+        {
+          "uuid": "04831525-6c9d-6ca9-5d41-03ad4fff4dfa",
+          "description": "Unknown",
+          "properties": [
+            "write",
+            "write-without-response"
+          ]
+        },
+        {
+          "uuid": "04831524-6c9d-6ca9-5d41-03ad4fff4dfa",
+          "description": "Unknown",
+          "properties": [
+            "notify"
+          ]
+        }
+      ]
+    },
+    {
+      "uuid": "c884de52-50c4-11ed-9020-00155d2f3ddc",
+      "description": "Unknown",
+      "characteristics": [
+        {
+          "uuid": "49535343-7351-4100-990f-0f153a70217b",
+          "description": "Unknown",
+          "properties": [
+            "read"
+          ]
+        },
+        {
+          "uuid": "49535343-f917-11ec-b939-0242ac120002",
+          "description": "Unknown",
+          "properties": [
+            "write",
+            "indicate",
+            "write-without-response"
+          ]
+        },
+        {
+          "uuid": "49535343-3f0b-11ed-9798-00155d6c6d38",
+          "description": "Unknown",
+          "properties": [
+            "notify"
+          ]
+        },
+        {
+          "uuid": "49535343-50c8-47a0-a14a-273f83549f80",
+          "description": "Unknown",
+          "properties": [
+            "read"
+          ]
+        }
+      ]
+    },
+    {
+      "uuid": "02f00000-0000-0000-0000-00000000fe00",
+      "description": "Unknown",
+      "characteristics": [
+        {
+          "uuid": "02f00000-0000-0000-0000-00000000ff03",
+          "description": "Unknown",
+          "properties": [
+            "read"
+          ]
+        },
+        {
+          "uuid": "02f00000-0000-0000-0000-00000000ff02",
+          "description": "Unknown",
+          "properties": [
+            "read",
+            "notify"
+          ]
+        },
+        {
+          "uuid": "02f00000-0000-0000-0000-00000000ff00",
+          "description": "Unknown",
+          "properties": [
+            "read"
+          ]
+        },
+        {
+          "uuid": "02f00000-0000-0000-0000-00000000ff01",
+          "description": "Unknown",
+          "properties": [
+            "write",
+            "write-without-response"
+          ]
+        }
+      ]
+    }
+  ],
+  "hasFtms": true,
+  "hasChangYowUart": false,
+  "deviceInfo": {
+    "manufacturer": "DECATHLON",
+    "model": "8806819",
+    "firmware": "2.5.0",
+    "software": "2.1.0",
+    "hardware": "1.3.0",
+    "serial": "REDACTED"
+  },
+  "ftms": {
+    "feature": {
+      "rawHex": "87 56 00 00 04 00 00 00",
+      "rawLen": 8,
+      "machineMask": "0x00005687",
+      "machineFeatures": [
+        "average_speed",
+        "cadence",
+        "total_distance",
+        "resistance_level",
+        "expended_energy",
+        "heart_rate",
+        "elapsed_time",
+        "power_measurement"
+      ],
+      "targetMask": "0x00000004",
+      "targetSettings": [
+        "resistance_target"
+      ]
+    },
+    "resistanceRange": {
+      "rawHex": "01 00 20 00 01 00",
+      "rawLen": 6,
+      "raw": {
+        "min": 1,
+        "max": 32,
+        "step": 1
+      },
+      "scaled": {
+        "min": 0.1,
+        "max": 3.2,
+        "step": 0.1,
+        "unit": "res_0.1"
+      }
+    }
+  },
+  "indoorBikeSamples": [
+    {
+      "rawHex": "76 0B DC 05 4A 06 72 00 BB 03 00 03 00 24 00 12 00 D5 00 03 00 DB 00",
+      "flags": "0x0B76",
+      "speed_kmh": 15.0,
+      "avg_speed_kmh": 16.1,
+      "cadence_rpm": 57.0,
+      "distance_m": 955,
+      "resistance_raw": 3,
+      "power_w": 36,
+      "total_energy_kcal": 18,
+      "energy_per_hour_kcal": 213,
+      "energy_per_min_kcal": 3,
+      "heart_rate_bpm": 0,
+      "elapsed_s": 219
+    },
+    {
+      "rawHex": "76 0B DC 05 4A 06 74 00 BB 03 00 03 00 24 00 12 00 D5 00 03 00 DB 00",
+      "flags": "0x0B76",
+      "speed_kmh": 15.0,
+      "avg_speed_kmh": 16.1,
+      "cadence_rpm": 58.0,
+      "distance_m": 955,
+      "resistance_raw": 3,
+      "power_w": 36,
+      "total_energy_kcal": 18,
+      "energy_per_hour_kcal": 213,
+      "energy_per_min_kcal": 3,
+      "heart_rate_bpm": 0,
+      "elapsed_s": 219
+    },
+    {
+      "rawHex": "76 0B F0 05 4A 06 74 00 BF 03 00 03 00 25 00 12 00 DA 00 03 00 DC 00",
+      "flags": "0x0B76",
+      "speed_kmh": 15.2,
+      "avg_speed_kmh": 16.1,
+      "cadence_rpm": 58.0,
+      "distance_m": 959,
+      "resistance_raw": 3,
+      "power_w": 37,
+      "total_energy_kcal": 18,
+      "energy_per_hour_kcal": 218,
+      "energy_per_min_kcal": 3,
+      "heart_rate_bpm": 0,
+      "elapsed_s": 220
+    },
+    {
+      "rawHex": "76 0B F0 05 4A 06 74 00 BF 03 00 03 00 25 00 12 00 DA 00 03 00 DC 00",
+      "flags": "0x0B76",
+      "speed_kmh": 15.2,
+      "avg_speed_kmh": 16.1,
+      "cadence_rpm": 58.0,
+      "distance_m": 959,
+      "resistance_raw": 3,
+      "power_w": 37,
+      "total_energy_kcal": 18,
+      "energy_per_hour_kcal": 218,
+      "energy_per_min_kcal": 3,
+      "heart_rate_bpm": 0,
+      "elapsed_s": 220
+    },
+    {
+      "rawHex": "76 0B F0 05 4A 06 76 00 BF 03 00 03 00 25 00 12 00 DA 00 03 00 DC 00",
+      "flags": "0x0B76",
+      "speed_kmh": 15.2,
+      "avg_speed_kmh": 16.1,
+      "cadence_rpm": 59.0,
+      "distance_m": 959,
+      "resistance_raw": 3,
+      "power_w": 37,
+      "total_energy_kcal": 18,
+      "energy_per_hour_kcal": 218,
+      "energy_per_min_kcal": 3,
+      "heart_rate_bpm": 0,
+      "elapsed_s": 220
+    },
+    {
+      "rawHex": "76 0B F0 05 4A 06 76 00 BF 03 00 03 00 25 00 12 00 DA 00 03 00 DC 00",
+      "flags": "0x0B76",
+      "speed_kmh": 15.2,
+      "avg_speed_kmh": 16.1,
+      "cadence_rpm": 59.0,
+      "distance_m": 959,
+      "resistance_raw": 3,
+      "power_w": 37,
+      "total_energy_kcal": 18,
+      "energy_per_hour_kcal": 218,
+      "energy_per_min_kcal": 3,
+      "heart_rate_bpm": 0,
+      "elapsed_s": 220
+    },
+    {
+      "rawHex": "76 0B 04 06 4A 06 76 00 C4 03 00 03 00 26 00 12 00 E0 00 03 00 DD 00",
+      "flags": "0x0B76",
+      "speed_kmh": 15.4,
+      "avg_speed_kmh": 16.1,
+      "cadence_rpm": 59.0,
+      "distance_m": 964,
+      "resistance_raw": 3,
+      "power_w": 38,
+      "total_energy_kcal": 18,
+      "energy_per_hour_kcal": 224,
+      "energy_per_min_kcal": 3,
+      "heart_rate_bpm": 0,
+      "elapsed_s": 221
+    },
+    {
+      "rawHex": "76 0B 04 06 4A 06 76 00 C4 03 00 03 00 26 00 12 00 E0 00 03 00 DD 00",
+      "flags": "0x0B76",
+      "speed_kmh": 15.4,
+      "avg_speed_kmh": 16.1,
+      "cadence_rpm": 59.0,
+      "distance_m": 964,
+      "resistance_raw": 3,
+      "power_w": 38,
+      "total_energy_kcal": 18,
+      "energy_per_hour_kcal": 224,
+      "energy_per_min_kcal": 3,
+      "heart_rate_bpm": 0,
+      "elapsed_s": 221
+    },
+    {
+      "rawHex": "76 0B 04 06 4A 06 78 00 C4 03 00 03 00 26 00 12 00 E0 00 03 00 DD 00",
+      "flags": "0x0B76",
+      "speed_kmh": 15.4,
+      "avg_speed_kmh": 16.1,
+      "cadence_rpm": 60.0,
+      "distance_m": 964,
+      "resistance_raw": 3,
+      "power_w": 38,
+      "total_energy_kcal": 18,
+      "energy_per_hour_kcal": 224,
+      "energy_per_min_kcal": 3,
+      "heart_rate_bpm": 0,
+      "elapsed_s": 221
+    },
+    {
+      "rawHex": "76 0B 04 06 4A 06 78 00 C4 03 00 03 00 26 00 12 00 E0 00 03 00 DD 00",
+      "flags": "0x0B76",
+      "speed_kmh": 15.4,
+      "avg_speed_kmh": 16.1,
+      "cadence_rpm": 60.0,
+      "distance_m": 964,
+      "resistance_raw": 3,
+      "power_w": 38,
+      "total_energy_kcal": 18,
+      "energy_per_hour_kcal": 224,
+      "energy_per_min_kcal": 3,
+      "heart_rate_bpm": 0,
+      "elapsed_s": 221
+    },
+    {
+      "rawHex": "76 0B 0E 06 4A 06 78 00 C8 03 00 03 00 27 00 12 00 E6 00 03 00 DE 00",
+      "flags": "0x0B76",
+      "speed_kmh": 15.5,
+      "avg_speed_kmh": 16.1,
+      "cadence_rpm": 60.0,
+      "distance_m": 968,
+      "resistance_raw": 3,
+      "power_w": 39,
+      "total_energy_kcal": 18,
+      "energy_per_hour_kcal": 230,
+      "energy_per_min_kcal": 3,
+      "heart_rate_bpm": 0,
+      "elapsed_s": 222
+    },
+    {
+      "rawHex": "76 0B 0E 06 4A 06 78 00 C8 03 00 03 00 27 00 12 00 E6 00 03 00 DE 00",
+      "flags": "0x0B76",
+      "speed_kmh": 15.5,
+      "avg_speed_kmh": 16.1,
+      "cadence_rpm": 60.0,
+      "distance_m": 968,
+      "resistance_raw": 3,
+      "power_w": 39,
+      "total_energy_kcal": 18,
+      "energy_per_hour_kcal": 230,
+      "energy_per_min_kcal": 3,
+      "heart_rate_bpm": 0,
+      "elapsed_s": 222
+    },
+    {
+      "rawHex": "76 0B 0E 06 4A 06 78 00 C8 03 00 03 00 27 00 12 00 E6 00 03 00 DE 00",
+      "flags": "0x0B76",
+      "speed_kmh": 15.5,
+      "avg_speed_kmh": 16.1,
+      "cadence_rpm": 60.0,
+      "distance_m": 968,
+      "resistance_raw": 3,
+      "power_w": 39,
+      "total_energy_kcal": 18,
+      "energy_per_hour_kcal": 230,
+      "energy_per_min_kcal": 3,
+      "heart_rate_bpm": 0,
+      "elapsed_s": 222
+    },
+    {
+      "rawHex": "76 0B 0E 06 4A 06 78 00 C8 03 00 03 00 27 00 12 00 E6 00 03 00 DE 00",
+      "flags": "0x0B76",
+      "speed_kmh": 15.5,
+      "avg_speed_kmh": 16.1,
+      "cadence_rpm": 60.0,
+      "distance_m": 968,
+      "resistance_raw": 3,
+      "power_w": 39,
+      "total_energy_kcal": 18,
+      "energy_per_hour_kcal": 230,
+      "energy_per_min_kcal": 3,
+      "heart_rate_bpm": 0,
+      "elapsed_s": 222
+    },
+    {
+      "rawHex": "76 0B 0E 06 4A 06 78 00 CC 03 00 03 00 27 00 12 00 E6 00 03 00 DF 00",
+      "flags": "0x0B76",
+      "speed_kmh": 15.5,
+      "avg_speed_kmh": 16.1,
+      "cadence_rpm": 60.0,
+      "distance_m": 972,
+      "resistance_raw": 3,
+      "power_w": 39,
+      "total_energy_kcal": 18,
+      "energy_per_hour_kcal": 230,
+      "energy_per_min_kcal": 3,
+      "heart_rate_bpm": 0,
+      "elapsed_s": 223
+    },
+    {
+      "rawHex": "76 0B 0E 06 4A 06 78 00 CC 03 00 03 00 27 00 12 00 E6 00 03 00 DF 00",
+      "flags": "0x0B76",
+      "speed_kmh": 15.5,
+      "avg_speed_kmh": 16.1,
+      "cadence_rpm": 60.0,
+      "distance_m": 972,
+      "resistance_raw": 3,
+      "power_w": 39,
+      "total_energy_kcal": 18,
+      "energy_per_hour_kcal": 230,
+      "energy_per_min_kcal": 3,
+      "heart_rate_bpm": 0,
+      "elapsed_s": 223
+    },
+    {
+      "rawHex": "76 0B 0E 06 4A 06 78 00 CC 03 00 03 00 27 00 12 00 E6 00 03 00 DF 00",
+      "flags": "0x0B76",
+      "speed_kmh": 15.5,
+      "avg_speed_kmh": 16.1,
+      "cadence_rpm": 60.0,
+      "distance_m": 972,
+      "resistance_raw": 3,
+      "power_w": 39,
+      "total_energy_kcal": 18,
+      "energy_per_hour_kcal": 230,
+      "energy_per_min_kcal": 3,
+      "heart_rate_bpm": 0,
+      "elapsed_s": 223
+    },
+    {
+      "rawHex": "76 0B 0E 06 4A 06 78 00 CC 03 00 03 00 27 00 12 00 E6 00 03 00 DF 00",
+      "flags": "0x0B76",
+      "speed_kmh": 15.5,
+      "avg_speed_kmh": 16.1,
+      "cadence_rpm": 60.0,
+      "distance_m": 972,
+      "resistance_raw": 3,
+      "power_w": 39,
+      "total_energy_kcal": 18,
+      "energy_per_hour_kcal": 230,
+      "energy_per_min_kcal": 3,
+      "heart_rate_bpm": 0,
+      "elapsed_s": 223
+    },
+    {
+      "rawHex": "76 0B 04 06 4A 06 76 00 D0 03 00 03 00 26 00 12 00 E0 00 03 00 E0 00",
+      "flags": "0x0B76",
+      "speed_kmh": 15.4,
+      "avg_speed_kmh": 16.1,
+      "cadence_rpm": 59.0,
+      "distance_m": 976,
+      "resistance_raw": 3,
+      "power_w": 38,
+      "total_energy_kcal": 18,
+      "energy_per_hour_kcal": 224,
+      "energy_per_min_kcal": 3,
+      "heart_rate_bpm": 0,
+      "elapsed_s": 224
+    },
+    {
+      "rawHex": "76 0B 04 06 4A 06 76 00 D0 03 00 03 00 26 00 12 00 E0 00 03 00 E0 00",
+      "flags": "0x0B76",
+      "speed_kmh": 15.4,
+      "avg_speed_kmh": 16.1,
+      "cadence_rpm": 59.0,
+      "distance_m": 976,
+      "resistance_raw": 3,
+      "power_w": 38,
+      "total_energy_kcal": 18,
+      "energy_per_hour_kcal": 224,
+      "energy_per_min_kcal": 3,
+      "heart_rate_bpm": 0,
+      "elapsed_s": 224
+    },
+    {
+      "rawHex": "76 0B 04 06 4A 06 76 00 D0 03 00 03 00 26 00 12 00 E0 00 03 00 E0 00",
+      "flags": "0x0B76",
+      "speed_kmh": 15.4,
+      "avg_speed_kmh": 16.1,
+      "cadence_rpm": 59.0,
+      "distance_m": 976,
+      "resistance_raw": 3,
+      "power_w": 38,
+      "total_energy_kcal": 18,
+      "energy_per_hour_kcal": 224,
+      "energy_per_min_kcal": 3,
+      "heart_rate_bpm": 0,
+      "elapsed_s": 224
+    },
+    {
+      "rawHex": "76 0B 04 06 4A 06 76 00 D0 03 00 03 00 26 00 12 00 E0 00 03 00 E0 00",
+      "flags": "0x0B76",
+      "speed_kmh": 15.4,
+      "avg_speed_kmh": 16.1,
+      "cadence_rpm": 59.0,
+      "distance_m": 976,
+      "resistance_raw": 3,
+      "power_w": 38,
+      "total_energy_kcal": 18,
+      "energy_per_hour_kcal": 224,
+      "energy_per_min_kcal": 3,
+      "heart_rate_bpm": 0,
+      "elapsed_s": 224
+    },
+    {
+      "rawHex": "76 0B 04 06 4A 06 76 00 D5 03 00 03 00 26 00 12 00 E0 00 03 00 E1 00",
+      "flags": "0x0B76",
+      "speed_kmh": 15.4,
+      "avg_speed_kmh": 16.1,
+      "cadence_rpm": 59.0,
+      "distance_m": 981,
+      "resistance_raw": 3,
+      "power_w": 38,
+      "total_energy_kcal": 18,
+      "energy_per_hour_kcal": 224,
+      "energy_per_min_kcal": 3,
+      "heart_rate_bpm": 0,
+      "elapsed_s": 225
+    },
+    {
+      "rawHex": "76 0B 04 06 4A 06 76 00 D5 03 00 03 00 26 00 12 00 E0 00 03 00 E1 00",
+      "flags": "0x0B76",
+      "speed_kmh": 15.4,
+      "avg_speed_kmh": 16.1,
+      "cadence_rpm": 59.0,
+      "distance_m": 981,
+      "resistance_raw": 3,
+      "power_w": 38,
+      "total_energy_kcal": 18,
+      "energy_per_hour_kcal": 224,
+      "energy_per_min_kcal": 3,
+      "heart_rate_bpm": 0,
+      "elapsed_s": 225
+    },
+    {
+      "rawHex": "76 0B 04 06 4A 06 76 00 D5 03 00 03 00 26 00 12 00 E0 00 03 00 E1 00",
+      "flags": "0x0B76",
+      "speed_kmh": 15.4,
+      "avg_speed_kmh": 16.1,
+      "cadence_rpm": 59.0,
+      "distance_m": 981,
+      "resistance_raw": 3,
+      "power_w": 38,
+      "total_energy_kcal": 18,
+      "energy_per_hour_kcal": 224,
+      "energy_per_min_kcal": 3,
+      "heart_rate_bpm": 0,
+      "elapsed_s": 225
+    },
+    {
+      "rawHex": "76 0B 04 06 4A 06 76 00 D5 03 00 03 00 26 00 12 00 E0 00 03 00 E1 00",
+      "flags": "0x0B76",
+      "speed_kmh": 15.4,
+      "avg_speed_kmh": 16.1,
+      "cadence_rpm": 59.0,
+      "distance_m": 981,
+      "resistance_raw": 3,
+      "power_w": 38,
+      "total_energy_kcal": 18,
+      "energy_per_hour_kcal": 224,
+      "energy_per_min_kcal": 3,
+      "heart_rate_bpm": 0,
+      "elapsed_s": 225
+    },
+    {
+      "rawHex": "76 0B 04 06 40 06 76 00 D9 03 00 0A 00 26 00 12 00 E0 00 03 00 E2 00",
+      "flags": "0x0B76",
+      "speed_kmh": 15.4,
+      "avg_speed_kmh": 16.0,
+      "cadence_rpm": 59.0,
+      "distance_m": 985,
+      "resistance_raw": 10,
+      "power_w": 38,
+      "total_energy_kcal": 18,
+      "energy_per_hour_kcal": 224,
+      "energy_per_min_kcal": 3,
+      "heart_rate_bpm": 0,
+      "elapsed_s": 226
+    },
+    {
+      "rawHex": "76 0B 04 06 40 06 76 00 D9 03 00 0A 00 26 00 12 00 E0 00 03 00 E2 00",
+      "flags": "0x0B76",
+      "speed_kmh": 15.4,
+      "avg_speed_kmh": 16.0,
+      "cadence_rpm": 59.0,
+      "distance_m": 985,
+      "resistance_raw": 10,
+      "power_w": 38,
+      "total_energy_kcal": 18,
+      "energy_per_hour_kcal": 224,
+      "energy_per_min_kcal": 3,
+      "heart_rate_bpm": 0,
+      "elapsed_s": 226
+    },
+    {
+      "rawHex": "76 0B 04 06 40 06 78 00 D9 03 00 0A 00 26 00 12 00 E0 00 03 00 E2 00",
+      "flags": "0x0B76",
+      "speed_kmh": 15.4,
+      "avg_speed_kmh": 16.0,
+      "cadence_rpm": 60.0,
+      "distance_m": 985,
+      "resistance_raw": 10,
+      "power_w": 38,
+      "total_energy_kcal": 18,
+      "energy_per_hour_kcal": 224,
+      "energy_per_min_kcal": 3,
+      "heart_rate_bpm": 0,
+      "elapsed_s": 226
+    },
+    {
+      "rawHex": "76 0B 04 06 40 06 78 00 D9 03 00 0A 00 26 00 12 00 E0 00 03 00 E2 00",
+      "flags": "0x0B76",
+      "speed_kmh": 15.4,
+      "avg_speed_kmh": 16.0,
+      "cadence_rpm": 60.0,
+      "distance_m": 985,
+      "resistance_raw": 10,
+      "power_w": 38,
+      "total_energy_kcal": 18,
+      "energy_per_hour_kcal": 224,
+      "energy_per_min_kcal": 3,
+      "heart_rate_bpm": 0,
+      "elapsed_s": 226
+    },
+    {
+      "rawHex": "76 0B 20 08 4A 06 78 00 DD 03 00 0A 00 51 00 13 00 DF 01 07 00 E3 00",
+      "flags": "0x0B76",
+      "speed_kmh": 20.8,
+      "avg_speed_kmh": 16.1,
+      "cadence_rpm": 60.0,
+      "distance_m": 989,
+      "resistance_raw": 10,
+      "power_w": 81,
+      "total_energy_kcal": 19,
+      "energy_per_hour_kcal": 479,
+      "energy_per_min_kcal": 7,
+      "heart_rate_bpm": 0,
+      "elapsed_s": 227
+    },
+    {
+      "rawHex": "76 0B 20 08 4A 06 78 00 DD 03 00 0A 00 51 00 13 00 DF 01 07 00 E3 00",
+      "flags": "0x0B76",
+      "speed_kmh": 20.8,
+      "avg_speed_kmh": 16.1,
+      "cadence_rpm": 60.0,
+      "distance_m": 989,
+      "resistance_raw": 10,
+      "power_w": 81,
+      "total_energy_kcal": 19,
+      "energy_per_hour_kcal": 479,
+      "energy_per_min_kcal": 7,
+      "heart_rate_bpm": 0,
+      "elapsed_s": 227
+    },
+    {
+      "rawHex": "76 0B 20 08 4A 06 7A 00 DD 03 00 14 00 51 00 13 00 DF 01 07 00 E3 00",
+      "flags": "0x0B76",
+      "speed_kmh": 20.8,
+      "avg_speed_kmh": 16.1,
+      "cadence_rpm": 61.0,
+      "distance_m": 989,
+      "resistance_raw": 20,
+      "power_w": 81,
+      "total_energy_kcal": 19,
+      "energy_per_hour_kcal": 479,
+      "energy_per_min_kcal": 7,
+      "heart_rate_bpm": 0,
+      "elapsed_s": 227
+    },
+    {
+      "rawHex": "76 0B 20 08 4A 06 7A 00 DD 03 00 14 00 51 00 13 00 DF 01 07 00 E3 00",
+      "flags": "0x0B76",
+      "speed_kmh": 20.8,
+      "avg_speed_kmh": 16.1,
+      "cadence_rpm": 61.0,
+      "distance_m": 989,
+      "resistance_raw": 20,
+      "power_w": 81,
+      "total_energy_kcal": 19,
+      "energy_per_hour_kcal": 479,
+      "energy_per_min_kcal": 7,
+      "heart_rate_bpm": 0,
+      "elapsed_s": 227
+    },
+    {
+      "rawHex": "76 0B CC 0B 4A 06 7C 00 E3 03 00 14 00 CD 00 13 00 BD 04 14 00 E4 00",
+      "flags": "0x0B76",
+      "speed_kmh": 30.2,
+      "avg_speed_kmh": 16.1,
+      "cadence_rpm": 62.0,
+      "distance_m": 995,
+      "resistance_raw": 20,
+      "power_w": 205,
+      "total_energy_kcal": 19,
+      "energy_per_hour_kcal": 1213,
+      "energy_per_min_kcal": 20,
+      "heart_rate_bpm": 0,
+      "elapsed_s": 228
+    },
+    {
+      "rawHex": "76 0B CC 0B 4A 06 7C 00 E3 03 00 14 00 CD 00 13 00 BD 04 14 00 E4 00",
+      "flags": "0x0B76",
+      "speed_kmh": 30.2,
+      "avg_speed_kmh": 16.1,
+      "cadence_rpm": 62.0,
+      "distance_m": 995,
+      "resistance_raw": 20,
+      "power_w": 205,
+      "total_energy_kcal": 19,
+      "energy_per_hour_kcal": 1213,
+      "energy_per_min_kcal": 20,
+      "heart_rate_bpm": 0,
+      "elapsed_s": 228
+    },
+    {
+      "rawHex": "76 0B CC 0B 4A 06 7C 00 E3 03 00 14 00 CD 00 13 00 BD 04 14 00 E4 00",
+      "flags": "0x0B76",
+      "speed_kmh": 30.2,
+      "avg_speed_kmh": 16.1,
+      "cadence_rpm": 62.0,
+      "distance_m": 995,
+      "resistance_raw": 20,
+      "power_w": 205,
+      "total_energy_kcal": 19,
+      "energy_per_hour_kcal": 1213,
+      "energy_per_min_kcal": 20,
+      "heart_rate_bpm": 0,
+      "elapsed_s": 228
+    },
+    {
+      "rawHex": "76 0B CC 0B 4A 06 7C 00 E3 03 00 14 00 CD 00 13 00 BD 04 14 00 E4 00",
+      "flags": "0x0B76",
+      "speed_kmh": 30.2,
+      "avg_speed_kmh": 16.1,
+      "cadence_rpm": 62.0,
+      "distance_m": 995,
+      "resistance_raw": 20,
+      "power_w": 205,
+      "total_energy_kcal": 19,
+      "energy_per_hour_kcal": 1213,
+      "energy_per_min_kcal": 20,
+      "heart_rate_bpm": 0,
+      "elapsed_s": 228
+    },
+    {
+      "rawHex": "76 0B CC 0B 54 06 7C 00 EB 03 00 14 00 CD 00 13 00 BD 04 14 00 E5 00",
+      "flags": "0x0B76",
+      "speed_kmh": 30.2,
+      "avg_speed_kmh": 16.2,
+      "cadence_rpm": 62.0,
+      "distance_m": 1003,
+      "resistance_raw": 20,
+      "power_w": 205,
+      "total_energy_kcal": 19,
+      "energy_per_hour_kcal": 1213,
+      "energy_per_min_kcal": 20,
+      "heart_rate_bpm": 0,
+      "elapsed_s": 229
+    },
+    {
+      "rawHex": "76 0B CC 0B 54 06 7A 00 EB 03 00 14 00 CD 00 13 00 BD 04 14 00 E5 00",
+      "flags": "0x0B76",
+      "speed_kmh": 30.2,
+      "avg_speed_kmh": 16.2,
+      "cadence_rpm": 61.0,
+      "distance_m": 1003,
+      "resistance_raw": 20,
+      "power_w": 205,
+      "total_energy_kcal": 19,
+      "energy_per_hour_kcal": 1213,
+      "energy_per_min_kcal": 20,
+      "heart_rate_bpm": 0,
+      "elapsed_s": 229
+    }
+  ],
+  "statusNotifications": [
+    {
+      "time": "2026-12-30T16:52:57.931362+00:00",
+      "rawHex": "07 0A"
+    },
+    {
+      "time": "2026-12-30T16:52:59.520100+00:00",
+      "rawHex": "07 14"
+    },
+    {
+      "time": "2026-12-30T16:53:09.542690+00:00",
+      "rawHex": "07 04"
+    }
+  ],
+  "controlTests": [
+    {
+      "label": "Request Control (00)",
+      "txHex": "00",
+      "rxHex": "80 00 01",
+      "resultCode": 1,
+      "resultName": "SUCCESS",
+      "resBefore": 3,
+      "resAfter": 3,
+      "sampleAfter": {
+        "rawHex": "76 0B 04 06 4A 06 76 00 D0 03 00 03 00 26 00 12 00 E0 00 03 00 E0 00",
+        "flags": "0x0B76",
+        "speed_kmh": 15.4,
+        "avg_speed_kmh": 16.1,
+        "cadence_rpm": 59.0,
+        "distance_m": 976,
+        "resistance_raw": 3,
+        "power_w": 38,
+        "total_energy_kcal": 18,
+        "energy_per_hour_kcal": 224,
+        "energy_per_min_kcal": 3,
+        "heart_rate_bpm": 0,
+        "elapsed_s": 224
+      }
+    },
+    {
+      "label": "Start / Resume (07)",
+      "txHex": "07",
+      "rxHex": "80 07 01",
+      "resultCode": 1,
+      "resultName": "SUCCESS",
+      "resBefore": 3,
+      "resAfter": 3,
+      "sampleAfter": {
+        "rawHex": "76 0B 04 06 4A 06 76 00 D5 03 00 03 00 26 00 12 00 E0 00 03 00 E1 00",
+        "flags": "0x0B76",
+        "speed_kmh": 15.4,
+        "avg_speed_kmh": 16.1,
+        "cadence_rpm": 59.0,
+        "distance_m": 981,
+        "resistance_raw": 3,
+        "power_w": 38,
+        "total_energy_kcal": 18,
+        "energy_per_hour_kcal": 224,
+        "energy_per_min_kcal": 3,
+        "heart_rate_bpm": 0,
+        "elapsed_s": 225
+      }
+    },
+    {
+      "label": "Res A 2B x1 lvl=10",
+      "txHex": "04 0A",
+      "rxHex": "80 04 01",
+      "resultCode": 1,
+      "resultName": "SUCCESS",
+      "resBefore": 3,
+      "resAfter": 10,
+      "sampleAfter": {
+        "rawHex": "76 0B 20 08 4A 06 78 00 DD 03 00 0A 00 51 00 13 00 DF 01 07 00 E3 00",
+        "flags": "0x0B76",
+        "speed_kmh": 20.8,
+        "avg_speed_kmh": 16.1,
+        "cadence_rpm": 60.0,
+        "distance_m": 989,
+        "resistance_raw": 10,
+        "power_w": 81,
+        "total_energy_kcal": 19,
+        "energy_per_hour_kcal": 479,
+        "energy_per_min_kcal": 7,
+        "heart_rate_bpm": 0,
+        "elapsed_s": 227
+      }
+    },
+    {
+      "label": "Res A 2B x1 lvl=20",
+      "txHex": "04 14",
+      "rxHex": "80 04 01",
+      "resultCode": 1,
+      "resultName": "SUCCESS",
+      "resBefore": 10,
+      "resAfter": 20,
+      "sampleAfter": {
+        "rawHex": "76 0B CC 0B 4A 06 7C 00 E3 03 00 14 00 CD 00 13 00 BD 04 14 00 E4 00",
+        "flags": "0x0B76",
+        "speed_kmh": 30.2,
+        "avg_speed_kmh": 16.1,
+        "cadence_rpm": 62.0,
+        "distance_m": 995,
+        "resistance_raw": 20,
+        "power_w": 205,
+        "total_energy_kcal": 19,
+        "energy_per_hour_kcal": 1213,
+        "energy_per_min_kcal": 20,
+        "heart_rate_bpm": 0,
+        "elapsed_s": 228
+      }
+    },
+    {
+      "label": "Res B 3B S16 x10 =10.0",
+      "txHex": "04 64 00",
+      "rxHex": "80 04 03",
+      "resultCode": 3,
+      "resultName": "INVALID_PARAMETER",
+      "resBefore": 20,
+      "resAfter": 20,
+      "sampleAfter": {
+        "rawHex": "76 0B 90 0B 54 06 74 00 F4 03 00 14 00 C3 00 14 00 81 04 13 00 E6 00",
+        "flags": "0x0B76",
+        "speed_kmh": 29.6,
+        "avg_speed_kmh": 16.2,
+        "cadence_rpm": 58.0,
+        "distance_m": 1012,
+        "resistance_raw": 20,
+        "power_w": 195,
+        "total_energy_kcal": 20,
+        "energy_per_hour_kcal": 1153,
+        "energy_per_min_kcal": 19,
+        "heart_rate_bpm": 0,
+        "elapsed_s": 230
+      }
+    },
+    {
+      "label": "Res B 3B S16 x10 =20.0",
+      "txHex": "04 C8 00",
+      "rxHex": "80 04 03",
+      "resultCode": 3,
+      "resultName": "INVALID_PARAMETER",
+      "resBefore": 20,
+      "resAfter": 20,
+      "sampleAfter": {
+        "rawHex": "76 0B D2 0A 68 06 6C 00 04 04 00 14 00 A5 00 14 00 D0 03 10 00 E8 00",
+        "flags": "0x0B76",
+        "speed_kmh": 27.7,
+        "avg_speed_kmh": 16.4,
+        "cadence_rpm": 54.0,
+        "distance_m": 1028,
+        "resistance_raw": 20,
+        "power_w": 165,
+        "total_energy_kcal": 20,
+        "energy_per_hour_kcal": 976,
+        "energy_per_min_kcal": 16,
+        "heart_rate_bpm": 0,
+        "elapsed_s": 232
+      }
+    },
+    {
+      "label": "Res B 3B S16 x10 =32.0",
+      "txHex": "04 40 01",
+      "rxHex": "80 04 03",
+      "resultCode": 3,
+      "resultName": "INVALID_PARAMETER",
+      "resBefore": 20,
+      "resAfter": 20,
+      "sampleAfter": {
+        "rawHex": "76 0B B4 0A 68 06 68 00 0C 04 00 14 00 A0 00 14 00 B2 03 0F 00 E9 00",
+        "flags": "0x0B76",
+        "speed_kmh": 27.4,
+        "avg_speed_kmh": 16.4,
+        "cadence_rpm": 52.0,
+        "distance_m": 1036,
+        "resistance_raw": 20,
+        "power_w": 160,
+        "total_energy_kcal": 20,
+        "energy_per_hour_kcal": 946,
+        "energy_per_min_kcal": 15,
+        "heart_rate_bpm": 0,
+        "elapsed_s": 233
+      }
+    },
+    {
+      "label": "ERG 150W (05 96 00)",
+      "txHex": "05 96 00",
+      "rxHex": "80 05 02",
+      "resultCode": 2,
+      "resultName": "OP_CODE_NOT_SUPPORTED",
+      "resBefore": 20,
+      "resAfter": 20,
+      "sampleAfter": {
+        "rawHex": "76 0B 6E 0A 72 06 66 00 1B 04 00 14 00 96 00 15 00 77 03 0E 00 EB 00",
+        "flags": "0x0B76",
+        "speed_kmh": 26.7,
+        "avg_speed_kmh": 16.5,
+        "cadence_rpm": 51.0,
+        "distance_m": 1051,
+        "resistance_raw": 20,
+        "power_w": 150,
+        "total_energy_kcal": 21,
+        "energy_per_hour_kcal": 887,
+        "energy_per_min_kcal": 14,
+        "heart_rate_bpm": 0,
+        "elapsed_s": 235
+      }
+    },
+    {
+      "label": "Sim grade +3% (11 ...)",
+      "txHex": "11 00 00 2C 01 00 00",
+      "rxHex": "80 11 02",
+      "resultCode": 2,
+      "resultName": "OP_CODE_NOT_SUPPORTED",
+      "resBefore": 20,
+      "resAfter": 20,
+      "sampleAfter": {
+        "rawHex": "76 0B 50 0A 7C 06 64 00 2A 04 00 14 00 92 00 15 00 5F 03 0E 00 ED 00",
+        "flags": "0x0B76",
+        "speed_kmh": 26.4,
+        "avg_speed_kmh": 16.6,
+        "cadence_rpm": 50.0,
+        "distance_m": 1066,
+        "resistance_raw": 20,
+        "power_w": 146,
+        "total_energy_kcal": 21,
+        "energy_per_hour_kcal": 863,
+        "energy_per_min_kcal": 14,
+        "heart_rate_bpm": 0,
+        "elapsed_s": 237
+      }
+    },
+    {
+      "label": "Reset lvl 4 (A 2B)",
+      "txHex": "04 04",
+      "rxHex": "80 04 01",
+      "resultCode": 1,
+      "resultName": "SUCCESS",
+      "resBefore": 20,
+      "resAfter": 4,
+      "sampleAfter": {
+        "rawHex": "76 0B BE 05 7C 06 64 00 31 04 00 04 00 22 00 15 00 C9 00 03 00 EE 00",
+        "flags": "0x0B76",
+        "speed_kmh": 14.7,
+        "avg_speed_kmh": 16.6,
+        "cadence_rpm": 50.0,
+        "distance_m": 1073,
+        "resistance_raw": 4,
+        "power_w": 34,
+        "total_energy_kcal": 21,
+        "energy_per_hour_kcal": 201,
+        "energy_per_min_kcal": 3,
+        "heart_rate_bpm": 0,
+        "elapsed_s": 238
+      }
+    }
+  ]
+}

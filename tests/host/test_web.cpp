@@ -493,7 +493,9 @@ void testApiParsing() {
     assert(!parseApiRequest("pair", R"({"address":"aa:00:00:00:00:01\u0000bad"})", commands, error));
     assert(!parseApiRequest("config", R"({"ftmsInput":"yes"})", commands, error) && contains(error, "true or false"));
     assert(!parseApiRequest("config", R"({"outputProtocol":"usb"})", commands, error));
-    assert(error == "outputProtocol must be off, ble-ftms or ant-fec");
+    assert(error == "outputProtocol must be off, ble-ftms, ant-fec or both");
+    assert(parseApiRequest("config", R"({"outputProtocol":"both"})", commands, error));
+    assert(commands[0].type == CommandType::OutputProtocol && commands[0].text == "both");
     assert(!parseApiRequest("config", R"({"outputProtocol":true})", commands, error));
     assert(!parseApiRequest("config", R"({"ant":true})", commands, error) && error == "unknown field: ant");
     assert(!parseApiRequest("config", R"({"ftmsOutput":true})", commands, error));

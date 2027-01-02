@@ -40,6 +40,8 @@ public:
     ControlState controlState() const { return controlState_; }
     const ftms::Features& features() const { return features_; }
     const ftms::SupportedRange& resistanceRange() const { return resistanceRange_; }
+    bool isDomyosBike() const { return domyosBike_; }
+    bool isRecoveringControl() const { return recoveringControl_; }
 
     // Characteristic identities (and the indices in the unknown-type fallback
     // plan). Advertised-type plans omit unselected data characteristics.
@@ -56,13 +58,24 @@ public:
 
     static constexpr std::uint32_t kControlTimeoutMs = 3000;
     static constexpr std::uint8_t kControlAttempts = 3;
+    static constexpr float kErgDeadbandWatts = 9.0F;
+    static constexpr std::uint32_t kErgDebounceMs = 2000;
+    static constexpr std::uint32_t kResistancePacingMs = 1500;
+    static constexpr float kErgMinCadenceRpm = 50.0F;
+    static constexpr int kErgMaxStepLevels = 2;
+    static constexpr std::uint32_t kRecoveryBackoffMs = 1500;
 
 private:
+    enum class EmulatedMode : std::uint8_t { None, Power, Incline };
+
     Subscription subscriptionAt(std::size_t index) const;
     void requestControl(std::uint32_t nowMs);
     void setControlState(ControlState state);
-    void handleResponse(const std::uint8_t* data, std::size_t length);
+    void handleResponse(const std::uint8_t* data, std::size_t length, std::uint32_t nowMs);
     bool sendControl(const ftms::Bytes& payload);
+    bool sendDomyosResistance(int level, std::uint32_t nowMs);
+    int domyosMinLevel() const;
+    int domyosMaxLevel() const;
     void apply(const ftms::MachineData& data, std::uint32_t nowMs);
     float clampTo(const ftms::SupportedRange& range, float value) const;
 
@@ -70,6 +83,7 @@ private:
     MachineProfile profile_ = MachineProfile::IndoorBike;
     MachineProfile advertisedProfile_ = MachineProfile::IndoorBike;
     bool advertisedProfileValid_ = false;
+    bool domyosBike_ = false;
     std::uint8_t lastMachineTypes_ = 0;
     mutable std::array<Subscription, SubCount> subscriptions_{{
         SubBike, SubTreadmill, SubCrossTrainer, SubRower, SubControlPoint, SubStepClimber, SubStairClimber
@@ -89,6 +103,25 @@ private:
     ControlState controlState_ = ControlState::Unavailable;
     std::uint32_t controlRequestedMs_ = 0;
     std::uint8_t controlAttempts_ = 0;
+    EmulatedMode emulatedMode_ = EmulatedMode::None;
+    float emulatedTarget_ = 0.0F;
+    bool hasLastRequestedLevel_ = false;
+    int lastRequestedLevel_ = 1;
+    bool hasResistanceWrite_ = false;
+    std::uint32_t lastResistanceWriteMs_ = 0;
+    bool hasPendingPacedLevel_ = false;
+    int pendingPacedLevel_ = 1;
+    std::uint32_t ergOutsideBandSinceMs_ = 0;
+    bool recoveringControl_ = false;
+    bool recoveryWaitingStart_ = false;
+    bool recoveryPendingResend_ = false;
+    std::uint8_t recoveryAttempts_ = 0;
+    std::uint32_t recoveryTimerStartMs_ = 0;
+    std::uint32_t recoveryDelayMs_ = 0;
+    float domyosEnergyKj_ = 0.0F;
+    float domyosLastElapsedSec_ = 0.0F;
+    std::uint32_t domyosLastEnergyMs_ = 0;
+    bool domyosHasEnergyTick_ = false;
 };
 
 }  // namespace protocols

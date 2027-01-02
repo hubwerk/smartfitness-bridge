@@ -5,6 +5,7 @@
 #include "ftms_output.h"
 #include "config_store.h"
 #include "bridge_controller.h"
+#include "fake_ant.hpp"
 
 #include <cassert>
 #include <cmath>
@@ -87,9 +88,13 @@ void testOutputProtocolNames() {
     }
     assert(std::string(outputProtocolName(OutputProtocol::BleFtms)) == "ble-ftms");
     assert(std::string(outputProtocolName(OutputProtocol::AntFec)) == "ant-fec");
+    assert(std::string(outputProtocolName(OutputProtocol::Both)) == "both");
     assert(std::string(outputProtocolLabel(OutputProtocol::AntFec)) == "ANT+ FE-C");
     assert(std::string(outputProtocolLabel(OutputProtocol::BleFtms)) == "BLE FTMS");
+    assert(std::string(outputProtocolLabel(OutputProtocol::Both)) == "BLE FTMS + ANT+ FE-C");
     assert(std::string(outputProtocolLabel(OutputProtocol::Off)) == "Off");
+    assert(outputUsesBle(OutputProtocol::BleFtms) && outputUsesBle(OutputProtocol::Both) && !outputUsesBle(OutputProtocol::AntFec));
+    assert(outputUsesAnt(OutputProtocol::AntFec) && outputUsesAnt(OutputProtocol::Both) && !outputUsesAnt(OutputProtocol::BleFtms));
     assert(!parseOutputProtocol("ant", protocol) && !parseOutputProtocol("", protocol));
 }
 
@@ -236,11 +241,21 @@ void testConsoleAndConfig() {
     assert(ui.handleCommand("power ") == "invalid value");
     assert(ui.handleCommand("trainer maybe") == "expected on or off");
     assert(ui.handleCommand(std::string(97, 'a')) == "command too long");
-    // Without an ANT radio, ANT+ FE-C cannot be selected.
+    // Without an ANT radio, ANT+ FE-C and dual output cannot be selected.
     assert(ui.handleCommand("output ant-fec") == "ANT+ FE-C needs an ANT+ USB stick (web variant, USB-OTG port)");
-    assert(ui.handleCommand("output ant") == "output must be off, ble-ftms or ant-fec");
+    assert(ui.handleCommand("output both") == "ANT+ FE-C needs an ANT+ USB stick (web variant, USB-OTG port)");
+    assert(ui.handleCommand("output ant") == "output must be off, ble-ftms, ant-fec or both");
     assert(!ant.enabled() && ftms.enabled());
     assert(config.config().outputProtocol == OutputProtocol::BleFtms);
+    FakeAntTransport fakeAnt;
+    ant.setTransport(&fakeAnt);
+    const auto bothStatus = ui.handleCommand("output both");
+    assert(config.config().outputProtocol == OutputProtocol::Both);
+    assert(ftms.enabled() && ant.enabled());
+    assert(bothStatus.find("output=both") != std::string::npos);
+    assert(bothStatus.find("ant(link=") != std::string::npos);
+    ant.setTransport(nullptr);
+    ui.handleCommand("output ble-ftms");
     ui.handleCommand("output off");
     assert(!ant.enabled() && !ftms.enabled());
     assert(!ftms.hasControlTarget());

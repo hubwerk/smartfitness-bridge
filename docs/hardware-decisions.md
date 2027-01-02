@@ -1,5 +1,14 @@
 # Hardware decisions
 
+> [!NOTE]
+> **Fork Notice (`domyos-tb900`):** These are the upstream Architectural Decision
+> Records from [`hubwerk/smartfitness-bridge`](https://github.com/hubwerk/smartfitness-bridge).
+> In this fork: **HD-001** is extended with simultaneous dual BLE + ANT+ output
+> (`OutputProtocol::Both`, `"both"`), **HD-004** uses an Apple iOS 13+ compatible
+> `< 825`-day TLS certificate with `POST /api/tls-cert` and HTTP `GET /ca.crt`,
+> and **Domyos Training Bike 900** support is hardware-verified. See
+> [`README.md`](../README.md) and [`docs/domyos-tb900-guide.md`](domyos-tb900-guide.md).
+
 ## HD-001: ANT+ is not possible with the built-in ESP32-S3 radio
 
 **Status:** Accepted; USB stick (web default) and UART transports implemented;

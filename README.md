@@ -1,220 +1,350 @@
-# ESP32 Smart Fitness Bridge
+# SmartFitness Bridge — Domyos Training Bike 900 Fork (`domyos-tb900`)
 
-[![CI](https://github.com/hubwerk/smartfitness-bridge/actions/workflows/ci.yml/badge.svg)](https://github.com/hubwerk/smartfitness-bridge/actions/workflows/ci.yml)
-[![CodeQL](https://github.com/hubwerk/smartfitness-bridge/actions/workflows/codeql.yml/badge.svg)](https://github.com/hubwerk/smartfitness-bridge/actions/workflows/codeql.yml)
-[![Release](https://img.shields.io/github/v/release/hubwerk/smartfitness-bridge?include_prereleases)](https://github.com/hubwerk/smartfitness-bridge/releases)
+> [!IMPORTANT]
+> **Upstream Attribution:** This repository is a fork of
+> [`hubwerk/smartfitness-bridge`](https://github.com/hubwerk/smartfitness-bridge)
+> (licensed under **GPL-3.0-or-later**, branched from upstream commit `2755dfe`).
+> Full credit goes to the upstream authors for the ESP32-S3 bridge architecture,
+> BLE protocol decoders, ANT+ USB/UART stack, and Web/HMI firmware base.
+> Vendor protocol ports also build on
+> [`cagnulein/qdomyos-zwift`](https://github.com/cagnulein/qdomyos-zwift) (GPL-3.0).
 
-The bridge reads supported fitness equipment over Bluetooth Low Energy (BLE) and
-forwards its measurements to a training app or display using Bluetooth FTMS.
-The web variant also supports ANT+ FE-C. It runs on an ESP32-S3 DevKitC-1 N16R8
-(web interface) or an ELECROW CrowPanel 1.28" (local display).
+An autonomous, wireless ESP32-S3 bridge designed to sit behind a **Domyos
+Training Bike 900** (`8806819`, FW `2.5.0`, 32 resistance levels). It connects
+to the bike over Bluetooth LE FTMS and simultaneously broadcasts live telemetry
+and trainer control to:
 
-> **Testing status:** Wahoo KICKR FTMS input → BLE FTMS output → MyWhoosh has
-> been verified on both board variants. Wahoo KICKR input → ANT+ FE-C output →
-> Garmin fenix 6 Pro has been verified on the web variant with a USB ANT+ stick.
-> Other listed equipment and output combinations have not been verified on
-> hardware; “implemented” means the bridge has a host-tested protocol decoder.
+- **Garmin watches & bike computers (`ANT+ FE-C`)** — direct resistance, ERG
+  mode, and simulated grade verified on the bike motor (**Fenix 9 Pro**,
+  **Venu 4 41mm** + iPhone Live Activity).
+- **Indoor cycling apps (`BLE FTMS + CPS + CSC`)** — verified with **MyWhoosh**
+  on iPad and compatible with **Zwift** and **Rouvy**.
+- **Web Dashboard & iOS PWA (`HTTPS`)** — real-time power, cadence, speed,
+  active cycling calories, HR-zone charts, and customizable **`Profile 1 | Profile 2`**
+  rider presets.
 
-## Build and flash
+---
 
-Install Git and PlatformIO Core (`python -m pip install -U platformio`), or use
-the PlatformIO IDE extension in VS Code. Connect the board over USB, then run
-these commands from the project directory:
+## What Changed in This Fork (`domyos-tb900` vs Upstream `2755dfe`)
 
-```sh
-git clone https://github.com/hubwerk/smartfitness-bridge.git
-cd smartfitness-bridge
-pio run -e esp32s3dev -t upload     # ESP32-S3 DevKitC-1, web interface
-pio run -e crowpanel128 -t upload   # ELECROW CrowPanel 1.28", local display
+1. **Hardware-Verified Domyos TB900 32-Level Control & Emulated ERG / Grade:**
+   - Auto-detects `Domyos-Bike-*` / `Domyos-EB*` BLE advertisements (excluding
+     `DomyosBridge*`) and scales `0x2AD6` Supported Resistance Range as `1..32`
+     (step `1`).
+   - Sends **2-byte `0x04 <UINT8>`** resistance writes on Control Point `0x2AD9`
+     (the TB900 rejects standard 3-byte `SINT16×10` writes with `0x03 INVALID_PARAMETER`).
+   - **Software-emulated ERG (Target Power):** 32-level power curve fitted from
+     real bike sweeps (`RMSE 1.04 W`, `46.3 W`–`715.1 W` at 80 rpm, cadence
+     exponent `1.39`) with `9 W` deadband, `2000 ms` debounce, `1500 ms` write
+     pacing, `±2` level slew-limit, and an anti-death-spiral guard (`< 50 rpm`
+     blocks resistance increases).
+   - **Software-emulated Grade (Sim / Incline):** maps grade via
+     `level = round(8.0 + gradePercent * 1.5)` clamped to `1..32`.
+   - **Automatic `0x05 CONTROL_NOT_PERMITTED` recovery:** backs off `1500 ms`,
+     re-runs `0x00 Request Control` → `0x07 Start/Resume` (up to 3 retries), and
+     resends the last requested level.
+2. **Simultaneous Dual Output (`OutputProtocol::Both` / `"both"`):**
+   - Runs **BLE `FTMS + CPS + CSC`** and **ANT+ FE-C** at the same time (upstream
+     supports only one active output protocol at a time).
+   - Suppresses ANT+ FE-C Page 18 metabolic energy fields for `IndoorBike` so
+     Garmin head units do not double-count calories.
+3. **Hands-Free Idle Auto-Sleep:**
+   - Releases the BLE connection after **3 minutes (`180 s`)** at `0 km/h · 0 rpm · 0 W`
+     so the Domyos console enters standby (~2 min later), waits a **2m30s (`150 s`)**
+     cooldown, and reconnects automatically when you start pedaling again.
+4. **Accurate Active Cycling Calories:**
+   - Integrates mechanical work from power (`1 kJ ≈ 1 kcal`), overrides
+     `TotalEnergy`, and suppresses inflated console `EnergyPerHour`,
+     `EnergyPerMinute`, and `MetabolicEquivalent` fields.
+5. **Apple iOS 13+ HTTPS Compatibility & PWA:**
+   - Built-in self-signed cert validity shortened from `9999` to `< 825` days
+     (Apple HT210176).
+   - Adds `POST /api/tls-cert` (stored in NVS `sftls`), `GET /ca.crt` served on
+     plain HTTP port 80 *before* the HTTPS redirect, PWA endpoints
+     (`/manifest.webmanifest`, `/icon-180.png`), Screen Wake Lock, and WebSocket
+     auto-reconnect.
+6. **Redesigned Web Dashboard (`Workout`, `Connections`, `System`):**
+   - Live device badges, expanding 5-minute dual SVG charts (Power + HR zones),
+     and a top-bar **`Profile 1 | Profile 2`** rider switcher.
+7. **Hardware CAD, STLs & Tooling:**
+   - Parametric Build123d enclosure source, ISO-10303 STEP assembly, and
+     support-free 3D-printable STLs in [`hardware/enclosure/`](hardware/enclosure/README.md).
+   - BLE probe/calibration scripts (`scripts/probe_domyos_ble.py`,
+     `scripts/calibrate_domyos_ble.py`), iOS TLS helper (`scripts/setup_ios_tls.sh`),
+     and standalone mock UI dev server (`scripts/web_dev_server.py`).
+
+---
+
+## System Architecture & Flows
+
+### 1. System & Dual-Output Architecture
+
+```mermaid
+flowchart LR
+    HRM["Garmin HRM 600<br/>(Open BLE HR)"] -->|"BLE HR"| BIKE["Domyos TB900 Console<br/>(Model 8806819, FW 2.5.0)"]
+    BIKE <-->|"BLE Central (FTMS)<br/>0x2AD2 Telemetry / 0x2AD9 2-byte 0x04"| ESP["ESP32-S3 Bridge<br/>(Freenove FNK0099 N16R8)"]
+
+    subgraph OUT["Simultaneous Outputs (OutputProtocol::Both)"]
+        direction TB
+        BLE_OUT["BLE Peripheral<br/>FTMS + CPS + CSC (HR OFF)"]
+        ANT_OUT["USB-OTG → Coospo RC401<br/>ANT+ FE-C (Page 18 Suppressed)"]
+        WEB_OUT["Wi-Fi HTTPS / WSS + HTTP :80 /ca.crt<br/>Web Dashboard & iOS PWA"]
+        HMI_OUT["Optional HMI Variant<br/>CrowPanel 1.28 in LVGL (No Wi-Fi/ANT+)"]
+    end
+
+    ESP --> BLE_OUT
+    ESP --> ANT_OUT
+    ESP --> WEB_OUT
+    ESP -.->|"Alternative build"| HMI_OUT
+
+    BLE_OUT <-->|"Telemetry & ERG/Grade"| APP["MyWhoosh / Zwift / Rouvy<br/>(iPad / Apple TV / Mac)"]
+    ANT_OUT <-->|"Telemetry & ERG/Grade"| GARMIN["Garmin Fenix 9 Pro / Venu 4<br/>(Smart Trainer ANT+ FE-C)"]
+    WEB_OUT <-->|"4 Hz /ws + REST /api/*"| PWA["Desktop Browser / iPhone Safari PWA<br/>(Workout / Connections / System)"]
 ```
 
-PlatformIO downloads the toolchain and libraries on the first build and selects
-the available serial port automatically. To choose a port explicitly, add
-`--upload-port <port>` (for example, `COM3` or `/dev/ttyACM0`). The project uses
-the board's 16 MB flash layout; do not select a different partition scheme.
+*Detailed hardware wiring & RF placement diagram:
+[`docs/diagrams/bridge-architecture.svg`](docs/diagrams/bridge-architecture.svg).*
 
-## Quick start
+### 2. Control, Emulated ERG & Auto-Sleep Flow
 
-### Web variant
+```mermaid
+flowchart TD
+    CMD["Incoming Target<br/>(Garmin ANT+ FE-C or App BLE FTMS)"] --> TYPE{"Control Mode"}
+    TYPE -->|"Direct Resistance"| RES["Clamp Level 1..32"]
+    TYPE -->|"Target Power (ERG)"| ERG["32-Level Calibrated Solver<br/>(RMSE 1.04 W, 9 W deadband,<br/>2 s debounce, ±2 slew-limit)"]
+    TYPE -->|"Sim Grade (%)"| GRADE["Emulated Grade<br/>level = round(8.0 + grade * 1.5)"]
 
-A three-minute [Full-HD how-to video](docs/web-howto.mp4) covers firmware installation,
-secure Wi-Fi setup, device pairing, app connection, training controls and optional
-ANT+ output. All captions are English. The real web interface is shown with offline
-demo fixtures, not a hardware recording. The original 128 BPM electronic soundtrack
-is synthesised without third-party music or samples and dedicated under
-[CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+    ERG --> SPIRAL{"Cadence < 50 rpm<br/>and level increasing?"}
+    SPIRAL -->|"Yes (Anti-Death-Spiral)"| HOLD["Hold Current Level"]
+    SPIRAL -->|"No"| PACE["1500 ms Write Pacing"]
+    RES --> PACE
+    GRADE --> PACE
 
-To regenerate the video, install `scripts/requirements-video.txt` in a Python virtual
-environment, run `python -m playwright install chromium`, then
-`python scripts/web_howto.py`. The render includes chapter markers; use
-`--previews <directory>` to also export stills for review. Typography uses the
-repository's Antonio font ([SIL Open Font License](assets/fonts/OFL.txt)).
+    PACE --> WRITE["Write 2-byte 0x04 UINT8<br/>to FTMS 0x2AD9"]
+    WRITE --> RESP{"Console Response"}
+    RESP -->|"0x01 SUCCESS"| DONE["Motor Resistance Updated"]
+    RESP -->|"0x05 CONTROL_NOT_PERMITTED"| REC["Backoff 1500 ms →<br/>0x00 Request Control → 0x07 Start<br/>(up to 3 retries)"] --> WRITE
 
-1. After flashing, connect to the Wi-Fi access point named `SmartFitness-XXXX`.
-   Its initial password is `smartfitness`; change it before normal use.
-2. Open `https://192.168.4.1/` and accept the browser warning for the
-   self-signed certificate. In **System**, pick your home Wi-Fi with **Scan**,
-   enter its password and click **Save & restart**, or continue using the access point.
-3. Wake the fitness device, disconnect other apps from it, then use
-   **Connections → Add device → Scan** and **Pair**. Check **Training** for
-   live measurements.
-4. Choose Bluetooth FTMS or ANT+ FE-C under **Connections → Bridge output**, then
-   click **Save output**. For ANT+, connect a supported USB ANT+ stick through the USB host port.
-5. Connect your training app or display to the bridge and start a workout from
-   that app. The bridge does not start treadmill belts.
+    subgraph SLEEP["Hands-Free Idle Auto-Sleep"]
+        direction LR
+        IDLE["0 km/h, 0 rpm, 0 W<br/>for 180 s (3 min)"] --> DISC["Release BLE Link"]
+        DISC --> COOL["Console Standby (~2 min)<br/>Bridge Cooldown 150 s"]
+        COOL --> PROBE["Resume Auto-Probe →<br/>Reconnect When Pedaling"]
+    end
+```
 
-**Firmware updates:** **System → Firmware information** compares the installed
-firmware with the latest GitHub release and installs a newer one over Wi-Fi, or
-installs a `.bin` file chosen on your computer. Updates use two firmware slots
-(A/B): if a new firmware does not start properly, the bridge returns to the
-previous one by itself. To switch slots by hand, press RESET, then immediately
-hold BOOT for 3 s. Firmware v0.1.0 predates these updates; install a newer
-release over USB once. See the
-[developer guide](docs/developer-guide.md#firmware-updates-ota).
+### 3. Quick-Start Installation & Pairing Flow
 
-### CrowPanel HMI variant
+```mermaid
+flowchart LR
+    S1["1. Flash ESP32-S3<br/>via UART USB-C"] --> S2["2. Plug OTG + ANT+ Stick<br/>into USB/OTG Port"]
+    S2 --> S3["3. Join SoftAP<br/>SmartFitness-XXXX<br/>Configure Wi-Fi in System"]
+    S3 --> S4["4. Wake Bike & Pair<br/>Connections → Scan →<br/>Domyos-Bike-*"]
+    S4 --> S5["5. Set Output: Both<br/>BLE: FTMS+CPS+CSC<br/>(Keep HR 0x180D OFF)"]
+    S5 --> S6["6. Pair Devices<br/>Garmin ANT+ FE-C<br/>HRM 600 → Bike Console<br/>MyWhoosh/Zwift BLE"]
+    S6 --> S7["7. Optional iOS PWA<br/>setup_ios_tls.sh +<br/>Trust /ca.crt"]
+```
 
-1. Wake the fitness device and disconnect other apps from it.
-2. Use the rotary control or touchscreen to open **Connections → Fitness device**.
-   Scan, select the device, and pair. Confirm that the dashboard shows live measurements.
-3. Open **Connections → Output** and select Bluetooth FTMS. To keep the setting
-   after a restart, use **System → Save**.
-4. Connect your training app or display to the bridge and start the workout
-   from that app. The HMI variant does not use Wi-Fi.
+---
 
-The web interface has no authentication; anyone on its Wi-Fi network can
-control the bridge. Change the default access-point password, and do not expose
-the bridge to an untrusted or public network.
+## Options Overview
 
-The bridge reconnects to its saved input after reboot. On the web interface, use
-**Disconnect** or **Forget pairing** under **Connections**. On the HMI, use
-**Disconnect** or **Unpair** under **Connections → Fitness device**. For safety, treadmill controls are only
-available when the device is already running and reporting fresh data.
+### Hardware & Firmware Variants
 
-## Hardware variants and accessories
+| Variant / Component | Model / Target | Status | Key Notes |
+|---|---|---|---|
+| **Web + ANT+ Variant** (`esp32s3dev`, default) | **Freenove `FNK0099 N16R8`** (16 MB Flash, 8 MB PSRAM, **red PCB**) | **Verified** | Native 5 V OTG without soldering; always flash & power via **`UART`** (CH343) |
+| **Web + ANT+ Variant** (alternative board) | Diymore ESP32-S3 DevKitC-1 `N16R8` | Compatible (upstream) | Requires soldering rear OTG jumper for 5 V VBUS |
+| **Incompatible Board** | Freenove `FNK0099 N8R8` (**8 MB Flash**, black PCB) | **Incompatible** | Does not fit `partitions_16MB.csv` |
+| **HMI Variant** (`crowpanel128`) | ELECROW CrowPanel 1.28" ESP32-S3 Rotary Display | Upstream HMI | Local 240×240 LVGL touch/knob UI + 5-LED ring; **no Wi-Fi, Web UI, OTA, or USB ANT+** |
+| **ANT+ USB Stick** | **Coospo RC401** (`0fcf:1008`, 8 ch) | **Verified** | Alternative: Garmin USB ANT Stick (`010-01058-00`) |
+| **USB-C OTG Cable** | **LogiLink `CU0100`** (90° flexible, 0.2 m) | **Verified** | Alternatives: LogiLink `AU0055` (rigid 90°), `CU0106` |
+| **Bike** | **Domyos Training Bike 900** (`8806819`, FW `2.5.0`) | **Verified** | 32 levels; upstream also includes unverified decoders in [`docs/supported-devices.md`](docs/supported-devices.md) |
 
-The bridge works with either board using Bluetooth FTMS; no extra peripheral is
-needed for that output. ANT+ FE-C on the web variant requires an external ANT
-radio. Affiliate links are provided for convenience and are not an endorsement.
+### Output Protocol & Service Options
 
-| | Web | HMI |
+Configure these in the Web UI under **Connections** (persisted in NVS config schema v6):
+
+| Setting | Options | Recommended TB900 Setting | Notes |
+|---|---|---|---|
+| **Output format** (`outputProtocol`) | `off` · `ble-ftms` · `ant-fec` · **`both`** | **`both`** (`Bluetooth FTMS + ANT+ FE-C`) | Runs BLE and ANT+ concurrently (requires detected ANT+ radio for ANT+) |
+| **BLE services** (`ftmsOutputServices`) | Bitmask: `1` FTMS (`0x1826`), `2` CPS (`0x1818`), `4` HR (`0x180D`), `8` CSC (`0x1816`), `16` RSC (`0x1814`) | **`11` (`FTMS + CPS + CSC`)** | **`HR (0x180D)` MUST stay OFF!** See caution below |
+| **ANT+ channels** (`antOutputServices`) | `0` Auto (FE-C only) · `1` FE-C · `2` Power · `4` HR · `8` Speed/Cadence · `16` SDM | **`0` (`Auto` — FE-C only)** | Prevents HR duplication on Garmin watches |
+| **FTMS output profile** (`ftmsOutputProfile`) | `auto` · `bike` · `treadmill` · `cross-trainer` · `rower` · `step-climber` · `stair-climber` | **`auto`** | Automatically selects `bike` for Domyos TB900 |
+
+> [!CAUTION]
+> **Never enable BLE `HR (0x180D)` on the bridge with a Domyos TB900.**
+> The Domyos console continuously scans for nearby BLE heart-rate straps and
+> auto-connects back to the bridge as a client, triggering the anti-loop guard
+> (`refusing to connect to the bridge itself or its FTMS client`). Instead, pair
+> your heart-rate strap (e.g. **Garmin HRM 600** in *Open Connection* mode)
+> directly to the **Domyos console** — BPM flows automatically through `0x2AD2`
+> to the bridge and web dashboard.
+
+### PlatformIO Build Environments & Optional Flags
+
+| Environment / Target | Command | Description & Optional Flags |
 |---|---|---|
-| **Board (PlatformIO environment)** | [Diymore ESP32-S3 DevKitC-1 N16R8 with case](https://link.amazon/B04sCBCRH) <br> or <br> [Freenove ESP32 ESP32-S3 Development Board Kit (16 MB Flash) without case](https://link.amazon/B0cnHp22D) <br> (`esp32s3dev`) | [ELECROW CrowPanel 1.28" ESP32-S3 Rotary Display](https://link.amazon/B0eHDSltG) (`crowpanel128`) |
-| **Base peripherals** | USB data cable for flashing; no extra hardware for BLE FTMS | USB data cable for flashing; display and controls are integrated; no extra hardware for BLE FTMS |
-| **Optional ANT+ hardware and affiliate links** | [Coospo ANT+ USB stick](https://link.amazon/B0dalQtFe) and [USB-C to USB-A OTG adapter (LogiLink AU0055)](https://link.amazon/B01z26VJ2). USB-stick ANT+ output is hardware-verified on this variant. | — |
-| **Example** | <img src="docs/hmi/web/training-bike-desktop.png" alt="Web training dashboard" width="480"> | <img src="docs/hmi/hmi/01-dashboard-bike.png" alt="CrowPanel HMI dashboard" width="240"> |
+| `esp32s3dev` *(default)* | `pio run -e esp32s3dev -t upload` | Web + HTTPS + BLE + USB ANT+ variant (`-DSF_VARIANT_WEB`). Optional flags in `platformio.ini`: `-DDEBUG_WEB` (diagnostics panel + 512 KB log), `-DDEBUG_WEB_IDF_LEVEL=1..5`, or UART ANT+ pins (`-DSF_ANT_UART_TX/RX/BAUD/RTS/RESET`, hardware unverified). |
+| `crowpanel128` | `pio run -e crowpanel128 -t upload` | Local LVGL rotary HMI variant (`-DSF_VARIANT_HMI`, `upload_speed = 115200`). Set `-DSF_HMI_LED_RING=0` to disable the 5-LED ring. |
+| Host unit tests | `make host-tests` | Runs C++17 protocol, BLE, ANT+, HMI, and web tests on macOS/Linux. On macOS Apple Clang, pass `CXXFLAGS="-std=c++17 -Wall -Wextra -Werror -Wno-unused-private-field -pthread"`. |
 
-The difference of the diymore and the freenove board is, the diymore is available with case but needs manual soldering for bridging the usb-otg pins on the backside of the board in order to power the usb-c output with 5V. The Freenove board does not need the manual soldering, but is not available from Amazon with a case.
+### Enclosure Options
 
-Use the USB-C connection to flash the CrowPanel.
+<p align="center">
+  <img src="hardware/enclosure/enclosure-preview.png" alt="3D-printable enclosure CAD preview" width="420">
+</p>
 
-## Supported equipment by fitness profile
+| Option | Dimensions | Status | Details |
+|---|---|---|---|
+| **Custom 3D-Printable Enclosure** (`hardware/enclosure/`) | `112.8 × 79.2 × 30.8 mm` | **CAD & FDM DFM verified** | Support-free PETG/PLA STLs (`domyos_tb900_base.stl`, `domyos_tb900_lid.stl`), STEP assembly, and parametric Build123d source. Fits `FNK0099` + `CU0100` + `RC401` + velcro strap loops. |
+| **Miratic IP65 ABS Box** | `120 × 80 × 50 mm` | **Hardware-verified** | Off-the-shelf box with generous space for the OTG cable; requires manual cutouts for `UART` USB-C, RC401 antenna tip (5–8 mm exposed), and vents. |
+| **Gainta G407 IP54 ABS Box** | `120 × 60 × 30 mm` | Compatible | Compact off-the-shelf alternative; same manual cutouts. |
 
-These are BLE input protocols. Measurements are forwarded using the selected
-output protocol; see the [detailed device guide](docs/supported-devices.md) for
-exact match rules, per-protocol fields, model profiles, and limitations.
-“FTMS tested” and “ANT+ tested” below mean an end-to-end hardware test with
-that input profile, not just a successful host test.
+See [`hardware/enclosure/README.md`](hardware/enclosure/README.md) and the
+dimensioned schematic
+[`docs/diagrams/enclosure-layout.svg`](docs/diagrams/enclosure-layout.svg) for
+print settings, BOM, and cutout measurements.
 
-### Indoor bike / bike trainer
+### Web UI & iOS HTTPS PWA Options
 
-| Manufacturer / model | BLE protocol | Transmitted values / services | Controllable values | Implementation | FTMS output tested | ANT+ output tested |
-|---|---|---|---|---|---|---|
-| Standard FTMS bikes | FTMS (`0x1826`, Indoor Bike Data `0x2AD2`) | Fields sent by the device: speed, cadence, power, heart rate, resistance, energy, distance, time, and related bike fields | Feature/range-gated power, resistance, and simulation incline | Implemented; host-tested | Wahoo KICKR → MyWhoosh, verified | Wahoo KICKR → Garmin fenix 6 Pro, verified |
-| Keiser M3i | BLE advertisement / manufacturer data | Cadence, power, heart rate, resistance | None | Implemented; host-tested | Not hardware-verified | Not hardware-verified |
-| Echelon Connect Sport / EX | BLE vendor GATT | Cadence, resistance, estimated power and speed | Resistance | Implemented; host-tested | Not hardware-verified | Not hardware-verified |
-| Domyos / Decathlon bikes | BLE vendor GATT | Speed, cadence, heart rate, resistance, estimated power | Resistance | Implemented; host-tested | Not hardware-verified | Not hardware-verified |
-| Schwinn IC4/IC8 and matching Bowflex bikes | BLE FTMS data | Bike data as reported, including speed, cadence, power, and heart rate | None (read-only) | Implemented; host-tested | Not hardware-verified | Not hardware-verified |
-| Yesoul bikes | BLE advertisement / vendor data | Cadence, power, resistance; speed derived from cadence | None | Implemented; host-tested | Not hardware-verified | Not hardware-verified |
-| iFit / NordicTrack / ProForm bikes | BLE FTMS or vendor GATT | Power, cadence, resistance; profile-dependent speed and incline | Resistance; incline on compatible profiles | Implemented; host-tested | Not hardware-verified | Not hardware-verified |
-| Tacx Neo / Flux and Elite (legacy, DR, Misuro B+) trainers | BLE vendor GATT / Cycling Power and Speed-Cadence services | Power, cadence, speed, optional heart rate | Power, resistance or simulated grade (model-dependent) | Implemented; host-tested | Not hardware-verified | Not hardware-verified |
-| Wahoo KICKR legacy trainers | BLE Cycling Power / Speed-Cadence and vendor GATT | Power, cadence, speed, optional heart rate | Power, resistance, simulated grade | Implemented; host-tested | Not separately verified | Not separately verified |
-| Nautilus (B616/B628) and Schwinn 170/270 bikes | BLE vendor GATT | Model-dependent speed, cadence, power, resistance, and heart rate | None (read-only) | Implemented; host-tested | Not hardware-verified | Not hardware-verified |
-| Sportstech / SportsPlus / Carefitness / Pafers bikes (incl. Sportstech SX600) | BLE vendor GATT | Speed, cadence, power, resistance, and heart rate as reported | Model-dependent resistance | Implemented; host-tested | Not hardware-verified | Not hardware-verified |
-| FitPlus / S-Node / Merach / Virtufit / H9110 Osaka bikes | BLE FTMS or vendor GATT | Model-dependent speed, cadence, power, resistance, and heart rate | Model-dependent; S-Node is read-only | Implemented; host-tested | Not hardware-verified | Not hardware-verified |
-| Toorx / TRX App Gate bikes, including i-Running / iConsole+, Reebok, Adidas, DKN, Tunturi, Casall, FAL-SPORTS, FitHiWay, Hertz, Enerfit, Hammer, JLL, Fytter, Asviva, Hop-Sport, Taurua, Changyow | BLE vendor GATT (TRX App Gate) | Model-dependent speed, cadence, power, resistance, and heart rate | Model-dependent resistance | Implemented; host-tested | Not hardware-verified | Not hardware-verified |
-| Flywheel, Life Fitness (IC5/IC8), Sole, Kettler, Technogym, Inspire, Keep, MCF, XCX, Chrono, Volava, Ultrasport, Skandika, PitPat, Freebeat, MEPANEL, Apex, NPE CABLE, CycleOps, Joroto/BGYM, Renpho, Horizon GR7, LifeSpan bikes | BLE vendor GATT or FTMS; see device guide | Model-dependent speed, cadence, power, resistance, and heart rate | Model-dependent resistance or read-only | Implemented; host-tested | Not hardware-verified | Not hardware-verified |
+| Feature | Behavior & Configuration |
+|---|---|
+| **HTTPS / HTTP** | HTTPS on port `443` is enabled by default (`httpsEnabled = true`). Plain HTTP on port `80` serves `GET /ca.crt` directly and redirects all other paths to HTTPS. Can be toggled to plain HTTP in **System** (requires restart). |
+| **Custom Local CA (iOS 13+)** | Built-in self-signed cert is valid `< 825` days (until `2027-03-01`). For trusted Safari HTTPS + Home Screen PWA without warnings, generate and upload a private local CA via [`scripts/setup_ios_tls.sh`](scripts/setup_ios_tls.sh) (`POST /api/tls-cert`, stored in NVS `sftls`). |
+| **Rider Profiles (`Profile 1 \| Profile 2`)** | Top-bar switch persists in browser `localStorage` (`tb900_rider`) and swaps 5 HR zones + watch badge icon. Customize zone thresholds in `RIDER_PROFILES` inside `src/variants/web/assets/index.html` and rebuild. |
+| **Local UI Dev Server** | Preview and edit the dashboard without hardware: `python3 scripts/web_dev_server.py --port 8765`. |
 
-### Treadmill
+---
 
-| Manufacturer / model | BLE protocol | Transmitted values / services | Controllable values | Implementation | FTMS output tested | ANT+ output tested |
-|---|---|---|---|---|---|---|
-| Standard FTMS treadmills | FTMS (`0x1826`, Treadmill Data `0x2ACD`) | Fields sent by the device, including speed, incline, pace, distance, heart rate, and time | Feature/range-gated speed and incline | Implemented; host-tested | Not separately verified | Not separately verified |
-| iFit / NordicTrack / ProForm treadmills | BLE FTMS or vendor GATT | Speed and profile-dependent incline | Bounded speed and incline where supported | Implemented; host-tested | Not hardware-verified | Not hardware-verified |
-| Bowflex T216 and treadmill profiles | BLE vendor GATT | Speed and incline | Read-only on T216 profiles | Implemented; host-tested | Not hardware-verified | Not hardware-verified |
-| Domyos / Decathlon treadmills | BLE vendor GATT | Speed, incline, optional heart rate | Speed and incline only while already running | Implemented; host-tested | Not hardware-verified | Not hardware-verified |
-| Echelon Stride / Stride 4 | BLE vendor GATT | Speed, incline, optional heart rate | Incline; no remote speed/start/stop | Implemented; host-tested | Not hardware-verified | Not hardware-verified |
-| FitShow / FitPlus / NoblePro treadmills | BLE vendor GATT | Speed, incline, and model-dependent time, steps, and heart rate | Speed and incline only while already running | Implemented; host-tested | Not hardware-verified | Not hardware-verified |
-| Horizon (incl. Paragon X), Spirit, Sole, and Kingsmith / WalkingPad treadmills | BLE vendor GATT | Speed and model-dependent incline | Model-dependent speed/incline; no belt start on connect | Implemented; host-tested | Not hardware-verified | Not hardware-verified |
-| Sportstech / FitHome treadmills (F15, F31, WP100, WP200) | BLE vendor GATT (`0xFFF0`); manual pairing only | Speed and incline as reported | Model-dependent speed/incline; safety-gated | Implemented; host-tested | Not hardware-verified | Not hardware-verified |
-| Toorx / TRX App Gate treadmills, including V-RUN, K80, i-Running, Reebok, Adidas, DKN, JTX, Flow Fitness | BLE vendor GATT (TRX App Gate) | Speed, incline, and model-dependent distance, time, and heart rate | Model-dependent speed/incline | Implemented; host-tested | Not hardware-verified | Not hardware-verified |
-| Nautilus / Schwinn / Bowflex treadmills (T628, 688a service) | BLE vendor GATT | Speed and incline | None (read-only) | Implemented; host-tested | Not hardware-verified | Not hardware-verified |
-| Pafers / BH i.Boxster treadmills | BLE vendor GATT; manual pairing | Speed and incline as reported | Model-dependent | Implemented; host-tested | Not hardware-verified | Not hardware-verified |
-| TRUE, Assault, WDWAY, Technogym MyRun, LifeSpan, Octane (Zero Runner ZR7/ZR8), ZiPro, ESLinker, Sperax, Focus, DeerRun/PitPat, Activio, Wahoo KICKR RUN treadmills | BLE vendor GATT or FTMS; see device guide | Model-dependent speed, incline, and optional heart rate | Model-dependent; safety-gated | Implemented; host-tested | Not hardware-verified | Not hardware-verified |
-| Life Fitness / ShuaA5 treadmills | BLE FTMS data | Speed, incline, and fields reported by the device | Life Fitness read-only; ShuaA5 model-dependent | Implemented; host-tested | Not hardware-verified | Not hardware-verified |
+## Step-by-Step Installation Guide
 
-### Cross trainer / elliptical
+### Prerequisites
 
-| Manufacturer / model | BLE protocol | Transmitted values / services | Controllable values | Implementation | FTMS output tested | ANT+ output tested |
-|---|---|---|---|---|---|---|
-| Standard FTMS cross trainers | FTMS (`0x1826`, Cross Trainer Data `0x2ACE`) | Fields sent by the device, including speed, cadence, resistance, incline, power, energy, and heart rate | Feature/range-gated speed, incline, resistance, and power | Implemented; host-tested | Not separately verified | Not separately verified |
-| iFit / NordicTrack / ProForm ellipticals (incl. FreeStride) | BLE vendor GATT | Cadence, speed, resistance; profile-dependent incline, power, and heart rate | Resistance; incline on compatible profiles | Implemented; host-tested | Not hardware-verified | Not hardware-verified |
-| Domyos / Echelon / Nautilus ellipticals | BLE vendor GATT | Model-dependent speed, cadence, resistance, and heart rate | Resistance or read-only, depending on model | Implemented; host-tested | Not hardware-verified | Not hardware-verified |
-| Sportstech / Toorx / TRX App Gate (iConsole+, FAL-SPORTS, JTX) ellipticals | BLE vendor GATT; see device guide | Model-dependent speed, cadence, power, resistance, and heart rate | Model-dependent resistance/incline | Implemented; host-tested | Not hardware-verified | Not hardware-verified |
-| BH, YPOO / Merach, Sole, Xterra XE88, Octane Q37, TRUE, FEIER, Schwinn 411/510E, Gymstick ellipticals | BLE vendor GATT or FTMS; see device guide | Model-dependent speed, cadence, power, resistance, and heart rate | Model-dependent resistance or read-only | Implemented; host-tested | Not hardware-verified | Not hardware-verified |
+- **Git**, **Python 3.8+**, and **[PlatformIO Core](https://platformio.org/install/cli)** (`pio`)
+- **USB-C data cable** (plugged into the **`UART`** port on Freenove `FNK0099`, not `USB`)
+- **CH343 / CP210x USB-UART driver** (if your OS does not enumerate `/dev/cu.wchusbserial*` or `COMx` automatically)
+- **OpenSSL** & **curl** (only needed for the optional iOS HTTPS certificate script)
 
-### Step climber
+### Step 1: Clone the `domyos-tb900` Branch
 
-| Manufacturer / model | BLE protocol | Transmitted values / services | Controllable values | Implementation | FTMS output tested | ANT+ output tested |
-|---|---|---|---|---|---|---|
-| Standard FTMS step climbers | FTMS (`0x1826`, Step Climber Data `0x2ACF`) | Fields sent by the device, including step rate, step count, elevation, floors, energy, and heart rate | Feature/range-gated resistance and power | Implemented; host-tested | Not hardware-verified | Not hardware-verified |
-| Sunny Fit stepper | BLE vendor GATT | Stepper measurements supported by its protocol | Model-dependent | Implemented; host-tested | Not hardware-verified | Not hardware-verified |
+```sh
+git clone -b domyos-tb900 https://github.com/pereiraru/smartfitness-bridge.git
+cd smartfitness-bridge
+```
 
-### Stair climber
+### Step 2: Build & Flash the Firmware
 
-| Manufacturer / model | BLE protocol | Transmitted values / services | Controllable values | Implementation | FTMS output tested | ANT+ output tested |
-|---|---|---|---|---|---|---|
-| Standard FTMS stair climbers | FTMS (`0x1826`, Stair Climber Data `0x2AD0`) | Fields sent by the device, including step rate, stride count, elevation, floors, energy, and heart rate | Feature/range-gated resistance and power | Implemented; host-tested | Not hardware-verified | Not hardware-verified |
-| Echelon stair climber | BLE vendor GATT | Step count, elevation gain, cadence, and derived speed | None (read-only) | Implemented; host-tested | Not hardware-verified | Not hardware-verified |
+Plug your ESP32-S3 board into your computer using the **`UART`** USB-C port:
 
-### Rower
+```sh
+# Web + ANT+ variant (default)
+pio run -e esp32s3dev -t upload
 
-| Manufacturer / model | BLE protocol | Transmitted values / services | Controllable values | Implementation | FTMS output tested | ANT+ output tested |
-|---|---|---|---|---|---|---|
-| Standard FTMS rowers | FTMS (`0x1826`, Rower Data `0x2AD1`) | Fields sent by the device, including stroke rate/count, speed, pace, distance, resistance, power, energy, and heart rate | Feature/range-gated resistance and power | Implemented; host-tested | Not hardware-verified | Not hardware-verified |
-| Concept2 PM5 rower / SkiErg | BLE vendor GATT | Speed, stroke rate, power, heart rate, elapsed time, distance, pace, and stroke count as available | None; mechanical damper is not controlled by the bridge | Implemented; host-tested | Not hardware-verified | Not hardware-verified |
-| iFit / ProForm / NordicTrack rowers | BLE vendor GATT | Stroke rate, speed/pace, power, resistance, and distance as reported | Resistance on compatible profiles | Implemented; host-tested | Not hardware-verified | Not hardware-verified |
-| Echelon / Domyos / FitPlus (Merach R28) / Sportstech rowers | BLE vendor GATT | Model-dependent stroke rate, speed/pace, power, resistance, and heart rate | Model-dependent resistance | Implemented; host-tested | Not hardware-verified | Not hardware-verified |
-| SportsPlus / Carefitness / VMAX / Pafers rowers | BLE vendor GATT | Stroke rate, speed/pace, power, resistance, and heart rate as reported | Model-dependent resistance | Implemented; host-tested | Not hardware-verified | Not hardware-verified |
-| Toorx / TRX App Gate rowers (iConsole+, Merach NovaRow R50) | BLE vendor GATT | Model-dependent stroke rate, speed/pace, power, and resistance | Model-dependent resistance | Implemented; host-tested | Not hardware-verified | Not hardware-verified |
-| SmartRow | BLE vendor GATT | Stroke rate, power, distance, and pace as reported | None | Implemented; host-tested | Not hardware-verified | Not hardware-verified |
+# Optional: specify serial port explicitly on macOS
+pio run -e esp32s3dev -t upload --upload-port /dev/cu.wchusbserial*
+```
 
-### Fitness sensors
+*(For the CrowPanel 1.28" HMI variant instead, run `pio run -e crowpanel128 -t upload`.)*
 
-| Manufacturer / model | BLE protocol | Transmitted values / services | Controllable values | Implementation | FTMS output tested | ANT+ output tested |
-|---|---|---|---|---|---|---|
-| Cycling Power sensors | Cycling Power Service (`0x1818`) | Power and cadence when crank data is present | None | Implemented; host-tested | Not hardware-verified | Not hardware-verified |
-| Cycling Speed and Cadence sensors | CSC Service (`0x1816`) | Speed and cadence when wheel/crank data is present | None | Implemented; host-tested | Not hardware-verified | Not hardware-verified |
-| Heart rate monitors | Heart Rate Service (`0x180D`) | Heart rate | None | Implemented; host-tested | Not hardware-verified | Not hardware-verified |
+### Step 3: Connect Power & Optional ANT+ Hardware
 
-Entries marked manual in the device guide (for example Sportstech / FitHome
-treadmills) are selected in the adapter list while pairing.
+- **Power (`UART` port):** Connect a `5 V ≥ 2 A` USB-C power supply to the **`UART`** port.
+- **ANT+ USB Stick (`USB/OTG` port, optional):** Connect the **Coospo RC401** (or Garmin ANT+ stick) to the native **`USB`** port via a 90° OTG cable (e.g., LogiLink `CU0100`). Leave **5–8 mm of the stick's plastic antenna tip** exposed outside the enclosure to avoid RF shielding from the bike frame.
+- **ANT+ UART (advanced, hardware unverified):** Define `-DSF_ANT_UART_TX` and `-DSF_ANT_UART_RX` (plus optional `BAUD`/`RTS`/`RESET`) in `platformio.ini` for an external 3.3 V ANT serial processor.
 
-### Not supported
+### Step 4: First-Boot Wi-Fi AP Setup
 
-Peloton/DFC, Bluetooth Classic (RFCOMM), ANT+/USB/Wi-Fi/ADB inputs, accessories
-without fitness data, and Kinetic (licensed protocol) are not supported. See
-[the supported-device guide](docs/supported-devices.md) for details.
+1. On your phone or computer, connect to the bridge's Wi-Fi access point:
+   - **SSID:** `SmartFitness-XXXX`
+   - **Password:** `smartfitness`
+2. Open `https://192.168.4.1/` and accept the initial self-signed certificate.
+3. Open the **System** tab, enter your home Wi-Fi SSID and password, save, and restart the bridge.
+4. *(Recommended)* Assign a static DHCP lease on your router so the bridge always gets the same `<bridge-ip>` (or use `https://smartfitness.local/`).
 
-FTMS characteristics include only fields supported by the selected profile and
-present in the incoming data. ANT+ FE-C output on the web variant requires an
-external ANT radio; the USB-stick path is hardware-verified, while UART ANT and
-ANT+ sensor channels are not hardware-verified. See the
-[developer guide](docs/developer-guide.md) for architecture, APIs, detailed
-protocol data, development instructions, and hardware decisions.
+### Step 5: Pair the Domyos TB900 & Configure Outputs
 
-## License
+1. Open `https://<bridge-ip>/` in your browser.
+2. Pedal the Domyos TB900 briefly to wake the console.
+3. Go to **Connections → Add device → Scan → Pair** and select `Domyos-Bike-*` (adapter `ftms`).
+4. Apply the verified settings under **Connections**:
+   - **Output format:** `Bluetooth FTMS + ANT+ FE-C` (`both`) — or `Bluetooth FTMS` if you are not using an ANT+ stick
+   - **BLE services:** `FTMS + CPS + CSC` (**keep `HR (0x180D)` OFF**)
+   - **ANT+ channels:** `Auto` (FE-C only)
+5. Save and restart the bridge if prompted.
 
-The firmware is GPL-3.0-or-later; see [`LICENSE`](LICENSE) and the
-[developer guide](docs/developer-guide.md#license-and-attribution) for
-attribution and further details.
+### Step 6: Optional iOS HTTPS Certificate & PWA Setup (One-Time)
+
+iOS 13+ rejects self-signed certificates longer than 825 days and requires a trusted local CA for seamless Safari HTTPS and Home Screen PWA mode. Run the helper script on your Mac/Linux machine (private keys are stored outside Git in `~/.config/domyos-tb900-tls/`):
+
+```sh
+./scripts/setup_ios_tls.sh --ip <bridge-ip> --host smartfitness.local
+```
+
+Then on your **iPhone / iPad**:
+1. Open `http://<bridge-ip>/ca.crt` in Safari → tap **Allow** → **Settings → Profile Downloaded → Install**.
+2. Go to **Settings → General → About → Certificate Trust Settings** and enable full trust for **Domyos TB900 Bridge Local CA**.
+3. Open `https://<bridge-ip>/` (or `https://smartfitness.local/`) → **Share → Add to Home Screen**.
+
+### Step 7: Connect Your Fitness Apps & Watches
+
+- **Garmin Watch (Fenix 9 Pro, Venu 4, etc.):**
+  `Sensors & Accessories → Add New → Smart Trainer (ANT+)` — pairs as ANT+ FE-C for speed, cadence, power, resistance, ERG, and grade.
+- **Heart-Rate Strap (Garmin HRM 600):**
+  Pair directly to the **Domyos console** (*Open Connection* mode). BPM is forwarded via `0x2AD2` to the bridge and web dashboard without duplicating HR channels on Garmin.
+- **MyWhoosh / Zwift / Rouvy (iPad / Apple TV / Mac):**
+  Select the bridge for **Power**, **Cadence**, and **Controllable** (BLE `FTMS + CPS + CSC`). Pair your heart-rate strap directly to the app or watch if needed.
+
+---
+
+## Pros & Cons vs Upstream (`hubwerk/smartfitness-bridge`)
+
+| Dimension | This Fork (`domyos-tb900`) | Upstream (`hubwerk/smartfitness-bridge`) |
+|---|---|---|
+| **Domyos TB900 support** | **Hardware-verified:** 2-byte `0x04` control, calibrated 32-level ERG (`RMSE 1.04 W`) & grade, `0x05` recovery | Standard FTMS only (3-byte `0x04` rejected by TB900; no calibrated ERG/grade emulation) |
+| **Dual BLE + ANT+ output** | **Simultaneous `Both` mode** (Garmin ANT+ FE-C + MyWhoosh/Zwift BLE at once) | Single output active at a time (`BLE` *or* `ANT+` *or* `Off`) |
+| **Idle auto-sleep** | **Built-in** (disconnects BLE after 3 min idle so bike console sleeps) | Keeps BLE link open while powered (console stays awake) |
+| **Cycling calories** | Real mechanical active kcal (`1 kJ ≈ 1 kcal`) + ANT+ FE-C Page 18 suppressed | Forwards raw console energy fields |
+| **iOS 13+ HTTPS & PWA** | `< 825`-day cert, `POST /api/tls-cert`, HTTP `/ca.crt`, PWA manifest/icon, Wake Lock | Built-in cert valid until `9999` (blocked by iOS 13+ Safari) |
+| **Web UI focus** | Customized for Domyos TB900 (rider `Profile 1 \| Profile 2`, HR-zone charts, device badges) | General-purpose multi-device UI for bikes, treadmills, rowers, and ellipticals |
+| **RAM / BLE headroom** | Tighter NimBLE (`MAX_CONNECTIONS=3`) & heap budget when running `Both` mode + HTTPS | Lighter resource usage in single-output mode |
+| **Maintenance & updates** | Diverged from upstream `2755dfe`; upstream updates require manual merge | Active upstream development and multi-device fixes |
+
+**When to choose this fork:** You own a **Domyos Training Bike 900**, want **simultaneous ANT+ FE-C + BLE** output, need **hands-free console auto-sleep**, or want **iOS 13+ Safari HTTPS PWA** support and 3D-printable enclosure files out of the box.
+
+**When to choose upstream:** You are bridging a **treadmill, rower, elliptical, or non-Domyos FTMS trainer** that already supports native ERG/Sim, you only need one output protocol at a time, or you want a general-purpose UI without TB900-specific auto-sleep or custom branding.
+
+---
+
+## Critical Gotchas & Troubleshooting
+
+| Symptom | Confirmed Cause | Fix |
+|---|---|---|
+| Computer does not detect Freenove `FNK0099` | USB-C cable plugged into `USB` instead of `UART` | Move cable to the **`UART`** (CH343) port |
+| MyWhoosh does not list Power Source | Only `FTMS` enabled; MyWhoosh expects `CPS` | Enable `FTMS + CPS + CSC` (`ftmsOutputServices = 11`, **`HR` OFF**) |
+| Log shows `refusing to connect to the bridge itself` | `BLE HR (0x180D)` enabled → console looped back | Turn **`HR` OFF** under **Connections → BLE services** and restart |
+| iOS Safari blocks HTTPS with no bypass button | Cert > 825 days or CA not trusted | Run [`scripts/setup_ios_tls.sh`](scripts/setup_ios_tls.sh), install `/ca.crt`, and enable full trust in *Certificate Trust Settings* |
+| Wi-Fi OTA times out at 120–300 s | ~6 KB/s throughput behind the bike (~5m40s for 2 MB) | Use `curl -H "Expect:" --max-time 600` or flash via USB-C `UART` (~25 s) |
+| Bike console never sleeps after a ride | Active BLE connection prevents standby | Stop pedaling for **3 min**; the bridge releases BLE and the console sleeps ~2 min later |
+| Weak or missing ANT+ signal on Garmin | Metal bike frame RF shadow | Leave **5–8 mm** of the Coospo RC401 plastic tip protruding outside the enclosure |
+
+---
+
+## Documentation
+
+- **Complete Domyos TB900 Guide:** [`docs/domyos-tb900-guide.md`](docs/domyos-tb900-guide.md) — BOM, real BLE probe & 32-level calibration data, setup, and troubleshooting.
+- **Enclosure & 3D-Print Guide:** [`hardware/enclosure/README.md`](hardware/enclosure/README.md) — Build123d STLs/STEP, FDM print settings, and Miratic/Gainta cutout guide.
+- **Developer Guide (Upstream Reference):** [`docs/developer-guide.md`](docs/developer-guide.md) — Firmware architecture, API reference, OTA, ANT+ transport, and serial console.
+- **Hardware Decisions (Upstream ADRs):** [`docs/hardware-decisions.md`](docs/hardware-decisions.md) — Architectural decision records (`HD-001`–`HD-006`).
+- **Supported Input Devices (Upstream Catalogue):** [`docs/supported-devices.md`](docs/supported-devices.md) — All upstream BLE/vendor protocol decoders.
+
+---
+
+## License & Credits
+
+This firmware is licensed under **GPL-3.0-or-later**; see [`LICENSE`](LICENSE)
+and [`docs/developer-guide.md`](docs/developer-guide.md#license-and-attribution).
+
+Full credit to [`hubwerk/smartfitness-bridge`](https://github.com/hubwerk/smartfitness-bridge)
+and its contributors for the core ESP32-S3 bridge, BLE protocol decoders, ANT+
+USB stack, and Web/HMI architecture.

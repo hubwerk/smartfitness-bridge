@@ -5,15 +5,24 @@
 
 namespace smartfitness {
 
-// The single selectable output of the bridge. Persisted: append only.
-enum class OutputProtocol : std::uint8_t { Off, BleFtms, AntFec };
-constexpr std::uint8_t kOutputProtocolCount = 3;
+// Output protocol selection of the bridge. Persisted: append only.
+enum class OutputProtocol : std::uint8_t { Off, BleFtms, AntFec, Both };
+constexpr std::uint8_t kOutputProtocolCount = 4;
+
+inline bool outputUsesBle(OutputProtocol protocol) {
+    return protocol == OutputProtocol::BleFtms || protocol == OutputProtocol::Both;
+}
+
+inline bool outputUsesAnt(OutputProtocol protocol) {
+    return protocol == OutputProtocol::AntFec || protocol == OutputProtocol::Both;
+}
 
 // Stable id (console, web API, persisted JSON).
 inline const char* outputProtocolName(OutputProtocol protocol) {
     switch (protocol) {
         case OutputProtocol::BleFtms: return "ble-ftms";
         case OutputProtocol::AntFec: return "ant-fec";
+        case OutputProtocol::Both: return "both";
         case OutputProtocol::Off: break;
     }
     return "off";
@@ -24,6 +33,7 @@ inline const char* outputProtocolLabel(OutputProtocol protocol) {
     switch (protocol) {
         case OutputProtocol::BleFtms: return "BLE FTMS";
         case OutputProtocol::AntFec: return "ANT+ FE-C";
+        case OutputProtocol::Both: return "BLE FTMS + ANT+ FE-C";
         case OutputProtocol::Off: break;
     }
     return "Off";
